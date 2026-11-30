@@ -476,7 +476,7 @@ function ProjectLayout() {
 
     return () => { cancelado = true }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id, user])
+  }, [id, user?.id])
 
   const rest = location.pathname.split(`/projeto/${id}/`)[1]?.split('/') || []
   const activePage = rest[0] === 'medida' ? `medida-${rest[1]}` : (rest[0] || 'dashboard')

@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from 'react'
+import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import { supabase } from '../lib/supabase'
 
 const Ctx = createContext(null)
@@ -27,6 +27,15 @@ export function AuthProvider({ children }) {
     const { data: sub } = supabase.auth.onAuthStateChange((_event, s) => setSession(s))
     return () => sub.subscription.unsubscribe()
   }, [])
+
+  // Ao voltar o foco pra aba (alt+tab), o Supabase reemite a sessão (token
+  // renovado) com objetos novos. Se `user` mudasse de identidade a cada vez,
+  // tudo que depende dele (ex.: ProjectLayout recarregando o projeto do banco)
+  // rodaria de novo e sobrescreveria o que estava sendo digitado. Mantém a
+  // mesma referência enquanto for o mesmo usuário e o mesmo cadastro.
+  const sessionUser = session?.user ?? null
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const user = useMemo(() => sessionUser, [sessionUser?.id, sessionUser?.updated_at])
 
   const signIn = async (email, password) => {
     const { error } = await supabase.auth.signInWithPassword({ email: normalizarEmail(email), password })
@@ -78,7 +87,7 @@ export function AuthProvider({ children }) {
   return (
     <Ctx.Provider value={{
       session,
-      user: session?.user ?? null,
+      user,
       loading: session === undefined,
       signIn, signUp, signOut, resendConfirmation, signInWithGoogle, resetPassword, updatePassword,
     }}>
