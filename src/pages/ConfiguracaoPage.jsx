@@ -7,15 +7,13 @@ import Step1 from '../components/steps/Step1'
 import Step2 from '../components/steps/Step2'
 import Step3 from '../components/steps/Step3'
 import Step4 from '../components/steps/Step4'
-import Step5 from '../components/steps/Step5'
 import Step6 from '../components/steps/Step6'
 
 const STEPS_CONFIG_COMPLETO = [
   { label:'Identificacao',       sub:'Local, norma, proprietario e empresa' },
   { label:'Responsavel tecnico', sub:'Projetista e ART' },
   { label:'Edificacao',          sub:'Tipo, dimensoes, estrutura' },
-  { label:'Classificacao',       sub:'Ocupacao por pavimento' },
-  { label:'Carga de Incendio',   sub:'CNAE e carga por divisao' },
+  { label:'Classificacao e carga', sub:'Ocupacao, CNAE e carga de incendio' },
   { label:'Medidas de seguranca',sub:'Sistemas exigidos' },
 ]
 
@@ -28,12 +26,11 @@ const STEPS_CONFIG_COMPLETO = [
 // Step2.jsx.
 const STEPS_CONFIG_DIMENSIONAMENTO = [
   { label:'Edificacao',           sub:'Nome, estado, dimensoes, estrutura' },
-  { label:'Classificacao',        sub:'Ocupacao por pavimento' },
-  { label:'Carga de Incendio',    sub:'CNAE e carga por divisao' },
+  { label:'Classificacao e carga', sub:'Ocupacao, CNAE e carga de incendio' },
   { label:'Medidas de seguranca', sub:'Saida de emergencia, hidrantes, chuveiros' },
 ]
 
-const STEPS = { 1:Step1, 2:Step2, 3:Step3, 4:Step4, 5:Step5, 6:Step6 }
+const STEPS = { 1:Step1, 2:Step2, 3:Step3, 4:Step4, 6:Step6 }
 
 // Mapeia posicao de exibicao (1..N, a que StepsNav/useWizard enxergam) pra
 // chave "real" do Step/status — useStepStatus.js e keyed pelos numeros
@@ -43,8 +40,8 @@ const STEPS = { 1:Step1, 2:Step2, 3:Step3, 4:Step4, 5:Step5, 6:Step6 }
 // Responsavel tecnico (Step3) exibido na posicao 2, antes de Edificacao
 // (Step2) — so a ordem de exibicao muda, os numeros originais dos steps
 // (usados por useStepStatus.js) continuam os mesmos.
-const ORDEM_COMPLETO = [1, 3, 2, 4, 5, 6]
-const ORDEM_DIMENSIONAMENTO = [2, 4, 5, 6]
+const ORDEM_COMPLETO = [1, 3, 2, 4, 6]
+const ORDEM_DIMENSIONAMENTO = [2, 4, 6]
 
 export default function ConfiguracaoPage({ onGoDashboard }) {
   const { state } = useProjeto()

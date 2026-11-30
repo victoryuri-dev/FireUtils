@@ -12,6 +12,7 @@ import { fmtUn, fmtNum } from '../../utils/numero'
 import { classificarPavimentos } from '../../utils/classificacao'
 import ExtensaoConfig from '../../estados/ExtensaoConfig'
 import { documentosDoEstado } from '../../estados/registro'
+import { CargaDivisoes, useCargaSync } from './Step5'
 import { opcoesClassificacaoAnexoB, rotuloCnaeAnexoB, CNAE_AVULSO } from '../../utils/anexoB'
 
 const blockTitle = 'text-[11px] font-medium text-ink-faint uppercase tracking-[.08em] mb-3 pb-2 border-b border-solid border-border flex items-center justify-between'
@@ -633,7 +634,9 @@ function TabelaMedidasMemorial() {
 
 // ── Step 4 principal ──────────────────────────────────────────────────
 export default function Step4({ step, totalSteps }) {
-  const { state }    = useProjeto()
+  const { state, dispatch } = useProjeto()
+  const { ocupacoes, cnaesDiv } = useNorma()
+  const estruturasDivs = useCargaSync()
   const { search } = useLocation()
   const alvoAudit = new URLSearchParams(search).get('audit') || ''
   const [openId, setOpenId] = useState(() => state.pavimentos.find(p => alvoAudit.startsWith(`${p.id}.`))?.id || null)
@@ -644,8 +647,8 @@ export default function Step4({ step, totalSteps }) {
     <div className="max-w-[980px] mx-auto pt-8 px-10 pb-20">
       <div className="mb-[26px]">
         <div className="text-[11px] text-red uppercase tracking-[.08em] font-semibold mb-[5px]">Etapa {step} de {totalSteps}</div>
-        <h2 className="text-[22px] font-semibold text-ink mb-[5px]">Classificacao por pavimento</h2>
-        <p className="text-[13px] text-ink-faint leading-[1.6]">Clique em um pavimento para classificar sua ocupacao principal e ocupacoes subsidiarias.</p>
+        <h2 className="text-[22px] font-semibold text-ink mb-[5px]">Classificacao e carga de incendio</h2>
+        <p className="text-[13px] text-ink-faint leading-[1.6]">Em cada estrutura, clique em um pavimento para classificar sua ocupacao (principal e secundarias). A carga de incendio de cada divisao aparece logo abaixo, calculada pelo CNAE escolhido.</p>
       </div>
 
       {state.pavimentos.length === 0
@@ -657,11 +660,22 @@ export default function Step4({ step, totalSteps }) {
             return (
               <EstruturaSection key={est.id} titulo={est.nome} extra={<EstruturaHeaderInfo estrutura={est} mostrar={['area', 'ocupacao']}/> }>
                 <div>
-                  <div className={blockTitle}>Pavimentos</div>
+                  <div className={blockTitle}>1 · Classificação por pavimento</div>
                   {pavsEst.map(pav => (
                     <PavCard key={pav.id} pav={pav} classificacao={classificacaoEst} onOpen={() => setOpenId(pav.id)}/>
                   ))}
                 </div>
+                {(() => {
+                  const d = estruturasDivs.find(x => x.est.id === est.id)
+                  if (!d) return null
+                  return (
+                    <div className="mt-6">
+                      <div className={blockTitle}>2 · Carga de incêndio por divisão <span className="normal-case tracking-normal font-normal text-ink-hint">MJ/m² · tabela do CNAE ou levantamento</span></div>
+                      <CargaDivisoes est={est} divMap={d.divMap} keys={d.keys}
+                        cargaDaEst={state.cargaState[est.id] || {}} dispatch={dispatch} ocupacoes={ocupacoes} cnaesDiv={cnaesDiv}/>
+                    </div>
+                  )
+                })()}
               </EstruturaSection>
             )
           })

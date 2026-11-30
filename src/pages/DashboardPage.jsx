@@ -225,7 +225,7 @@ function getStatusTone(key, required, progressTone) {
   return progressTone === 'done' ? 'done' : 'progress'
 }
 
-const COMPLETE_CONFIG_STEPS = [
+const CONFIG_STEPS_SEPARADOS = [
   { label: 'Identificação', test: s => [s.nome, s.endereco, s.cidade, s.propNome, s.propDocumento, s.respRazaoSocial, s.respCNPJ].every(Boolean) },
   { label: 'Edificação', test: s => (s.estruturas || []).length > 0 && s.estruturas.every(e => e.areaTotal) },
   { label: 'Responsável técnico', test: s => Boolean(s.rtNome && (!usaArtNoProjeto(s) || s.artNumero)) },
@@ -269,11 +269,19 @@ const COMPLETE_CONFIG_STEPS = [
   } },
 ]
 
+// Classificação e Carga de incêndio são uma etapa só no wizard.
+const ETAPA_CLASSIFICACAO_CARGA = {
+  label: 'Classificação e carga',
+  test: (...args) => CONFIG_STEPS_SEPARADOS[3].test(...args) && CONFIG_STEPS_SEPARADOS[4].test(...args),
+}
+const COMPLETE_CONFIG_STEPS = [
+  ...CONFIG_STEPS_SEPARADOS.slice(0, 3), ETAPA_CLASSIFICACAO_CARGA, CONFIG_STEPS_SEPARADOS[5],
+]
+
 const DIMENSIONING_CONFIG_STEPS = [
   { label: 'Edificação', test: s => Boolean(s.nome) && (s.estruturas || []).length > 0 && s.estruturas.every(e => e.areaTotal) },
-  COMPLETE_CONFIG_STEPS[3],
-  COMPLETE_CONFIG_STEPS[4],
-  COMPLETE_CONFIG_STEPS[5],
+  ETAPA_CLASSIFICACAO_CARGA,
+  CONFIG_STEPS_SEPARADOS[5],
 ]
 
 const fmtNumber = value => value ? fmtNum(value, 2, '—') : '—'

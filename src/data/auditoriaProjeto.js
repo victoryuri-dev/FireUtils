@@ -188,7 +188,9 @@ export function camposObrigatorios(state, porEstrutura = []) {
 }
 
 export function etapaExibida(etapa, dimensionamento) {
-  return (dimensionamento ? [2,4,5,6] : [1,3,2,4,5,6]).indexOf(etapa) + 1
+  // Classificação (4) e Carga de incêndio (5) são uma etapa só no wizard.
+  const e = etapa === 5 ? 4 : etapa
+  return (dimensionamento ? [2,4,6] : [1,3,2,4,6]).indexOf(e) + 1
 }
 
 // Campos vazios que podem complementar o projeto, sem bloquear o avanço.

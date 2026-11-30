@@ -3,15 +3,12 @@ import { useEffect } from 'react'
 import { useProjeto } from '../../context/ProjetoContext'
 import { useNorma } from '../../hooks/useNorma'
 import Icon from '../ui/Icon'
-import EstruturaSection from '../ui/EstruturaSection'
-import EstruturaHeaderInfo from '../ui/EstruturaHeaderInfo'
-import FormSection from '../ui/FormSection'
 import { fmtNum } from '../../utils/numero'
 
 const getCls = q => q <= 300 ? 'low' : q <= 1200 ? 'med' : 'high'
 const getLbl = q => q <= 300 ? 'Baixo — Classe I' : q <= 1200 ? 'Medio — Classe II' : 'Alto — Classe III/IV'
 
-function collectDivs(pavimentos) {
+export function collectDivs(pavimentos) {
   const map = {}
   pavimentos.forEach(p => {
     if (!map[p.divisao]) map[p.divisao] = { pavs:[], cnae: p.cnae, cnaeDesc: p.cnaeDesc }
@@ -28,16 +25,8 @@ function collectDivs(pavimentos) {
   return map
 }
 
-const S = {
-  section: 'max-w-[980px] mx-auto pt-8 px-10 pb-20',
-  header: 'mb-8',
-  stepLbl: 'text-[11px] text-red uppercase tracking-[.08em] font-semibold mb-[5px]',
-  title: 'text-[22px] font-semibold text-ink mb-[5px]',
-  desc: 'text-[13px] text-ink-faint leading-[1.6]',
-}
-
 // ── Bloco de carga de incendio de uma unica estrutura ──────────────────
-function EstruturaCarga({ est, divMap, keys, cargaDaEst, dispatch, ocupacoes, cnaesDiv }) {
+export function CargaDivisoes({ est, divMap, keys, cargaDaEst, dispatch, ocupacoes, cnaesDiv }) {
   const setMetodo = (code, metodo) => {
     const changes = { metodo }
     if (metodo === 'tabela') {
@@ -72,7 +61,7 @@ function EstruturaCarga({ est, divMap, keys, cargaDaEst, dispatch, ocupacoes, cn
   }
 
   return (
-    <EstruturaSection titulo={est.nome} extra={<EstruturaHeaderInfo estrutura={est}/>}>
+    <div>
       {keys.length === 0 ? (
         <div className="ibox amber"><Icon name="warn" size={14} color="var(--color-amber)" className="shrink-0"/><span>Nenhuma divisao configurada nesta estrutura.</span></div>
       ) : <>
@@ -104,7 +93,7 @@ function EstruturaCarga({ est, divMap, keys, cargaDaEst, dispatch, ocupacoes, cn
                       <span className="tabular-nums text-ink-faint mr-1.5">{cnae}</span>{descCnae}
                     </div>
                   ) : temCnaeDisponivel && (
-                    <div className="text-[12px] text-amber mt-1.5">Sem CNAE configurado — volte a etapa 4</div>
+                    <div className="text-[12px] text-amber mt-1.5">Sem CNAE configurado — classifique o pavimento acima</div>
                   )}
                   <div className="flex items-center gap-1.5 text-[11px] text-ink-hint mt-1.5">
                     <Icon name="stair" size={12}/>{divMap[code]?.pavs?.join(', ')}
@@ -153,13 +142,17 @@ function EstruturaCarga({ est, divMap, keys, cargaDaEst, dispatch, ocupacoes, cn
           )}
         </div>
       </>}
-    </EstruturaSection>
+    </div>
   )
 }
 
-export default function Step5({ step, totalSteps }) {
+
+// Sincroniza a carga de incêndio com a classificação (divisões e CNAEs dos
+// pavimentos) e devolve, por estrutura, o mapa de divisões. Usado pela etapa
+// unificada "Classificação e carga" (Step4.jsx).
+export function useCargaSync() {
   const { state, dispatch } = useProjeto()
-  const { ocupacoes, cnaesDiv } = useNorma()
+  const { cnaesDiv } = useNorma()
 
   const estruturasDivs = state.estruturas.map(est => {
     const pavsEst = state.pavimentos.filter(p => p.estruturaId === est.id)
@@ -176,13 +169,9 @@ export default function Step5({ step, totalSteps }) {
   }, [initDepsKey])
 
   // Mantem o cargaIncendio salvo em sincronia com o CNAE da divisao quando o
-  // metodo e "tabela". Sem isso, o valor so fica gravado quando o usuario
-  // mexe manualmente no seletor de metodo (ver setMetodo em EstruturaCarga) —
-  // se o CNAE ja estava configurado antes da divisao nascer aqui (INIT_CARGA
-  // sempre inicia com cargaIncendio: null), o numero mostrado nesta tela fica
-  // certo (getCarga recalcula ao vivo), mas o valor persistido continua nulo,
-  // e riscoDoPavimento (usado por Extintores e Brigada) le so o valor salvo —
-  // o risco aparece como "nao classificado" mesmo com o CNAE preenchido.
+  // metodo e "tabela" — riscoDoPavimento (Extintores e Brigada) le so o valor
+  // salvo, entao sem isso o risco apareceria "nao classificado" mesmo com o
+  // CNAE preenchido.
   const cargaSnapshotKey = estruturasDivs.map(({ est, keys, divMap }) => keys.map(code => {
     const st = (state.cargaState[est.id] || {})[code]
     return `${est.id}.${code}=${divMap[code]?.cnae || ''}:${st?.metodo || ''}:${st?.cargaIncendio ?? ''}`
@@ -203,40 +192,5 @@ export default function Step5({ step, totalSteps }) {
     })
   }, [cargaSnapshotKey])
 
-  const totalDivisoes = estruturasDivs.reduce((acc, e) => acc + e.keys.length, 0)
-
-  return (
-    <div className={S.section}>
-      <div className={S.header}>
-        <div className={S.stepLbl}>Etapa {step} de {totalSteps}</div>
-        <h2 className={`${S.title} flex flex-wrap items-center gap-2`}>Carga de Incendio <LinkNorma sistema="carga_incendio"/></h2>
-        <p className={S.desc}>A carga de incendio de cada divisao e determinada pelo CNAE configurado na etapa anterior, classificada por estrutura. Por tabela: valor normativo automatico. Por levantamento: campo livre.</p>
-      </div>
-
-      <div className="ibox blue">
-        <Icon name="info" size={14} color="var(--color-blue)" className="shrink-0"/>
-        <span>Divisoes sem CNAE configurado nao terao carga automatica. Volte a etapa 4 para configurar o CNAE de cada pavimento.</span>
-      </div>
-
-      {totalDivisoes === 0 ? (
-        <div className="ibox amber"><Icon name="warn" size={14} color="var(--color-amber)" className="shrink-0"/><span>Nenhuma divisao configurada.</span></div>
-      ) : (
-        <FormSection title="Carga por divisao" extra={<span className="text-[11px] text-ink-hint">gerado da classificacao, por estrutura</span>}>
-          {estruturasDivs.map(({ est, divMap, keys }) => (
-            <EstruturaCarga
-              key={est.id}
-              est={est}
-              divMap={divMap}
-              keys={keys}
-              cargaDaEst={state.cargaState[est.id] || {}}
-              dispatch={dispatch}
-              ocupacoes={ocupacoes}
-              cnaesDiv={cnaesDiv}
-            />
-          ))}
-        </FormSection>
-      )}
-    </div>
-  )
+  return estruturasDivs
 }
-import LinkNorma from '../ui/LinkNorma'
