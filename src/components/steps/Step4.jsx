@@ -12,7 +12,7 @@ import { fmtUn, fmtNum } from '../../utils/numero'
 import { classificarPavimentos } from '../../utils/classificacao'
 import ExtensaoConfig from '../../estados/ExtensaoConfig'
 import { documentosDoEstado } from '../../estados/registro'
-import { CargaDivisoes, useCargaSync } from './Step5'
+import { CargaCampo, cargaDaDivisao, getCls, getLbl, useCargaSync } from './Step5'
 import { opcoesClassificacaoAnexoB, rotuloCnaeAnexoB, CNAE_AVULSO } from '../../utils/anexoB'
 
 const blockTitle = 'text-[11px] font-medium text-ink-faint uppercase tracking-[.08em] mb-3 pb-2 border-b border-solid border-border flex items-center justify-between'
@@ -632,10 +632,99 @@ function TabelaMedidasMemorial() {
   )
 }
 
-// ── Step 4 principal ──────────────────────────────────────────────────
-export default function Step4({ step, totalSteps }) {
+// ── Classificação + carga de incêndio num só quadro ───────────────────
+// Uma linha por DIVISÃO de ocupação da estrutura: o que é (divisão, CNAE), em
+// quais pavimentos aparece (chips clicáveis que abrem a classificação do
+// pavimento, com o papel: principal, secundária ou subsidiária) e a carga de
+// incêndio dessa divisão. Assim a classificação aparece uma vez só.
+const TOM_PAPEL = {
+  principal:   'text-green border-green-border bg-green-dim',
+  secundaria:  'text-amber border-amber-border bg-amber-dim',
+  subsidiaria: 'text-ink-muted border-border bg-surface-2',
+}
+const ROTULO_PAPEL = { principal: 'Principal', secundaria: 'Secundária', subsidiaria: 'Subsidiária' }
+
+function ClassificacaoECarga({ est, pavs, classificacao, dados, onOpen }) {
   const { state, dispatch } = useProjeto()
   const { ocupacoes, cnaesDiv } = useNorma()
+  const divMap = dados?.divMap || {}
+  const codes = (dados?.keys || []).filter(Boolean)
+  const cargaDaEst = state.cargaState[est.id] || {}
+  const semDivisao = pavs.filter(p => !p.divisao)
+
+  const papeisDe = code => pavs.flatMap(p => {
+    if (p.divisao === code) return [{ pav: p, papel: 'principal' }]
+    const a = p.acess.find(x => x.divisao === code)
+    if (!a) return []
+    return [{ pav: p, papel: classificacao?.subsidiariasRaw?.find(c => c.divisao === code)?.isMista ? 'secundaria' : 'subsidiaria' }]
+  })
+  const maxQ = codes.reduce((m, c) => Math.max(m, cargaDaDivisao(divMap, cargaDaEst, c, cnaesDiv) || 0), 0)
+  const corMax = getCls(maxQ) === 'low' ? 'text-green' : getCls(maxQ) === 'med' ? 'text-amber' : 'text-red'
+
+  return (
+    <div className="border border-solid border-border rounded-lg overflow-hidden">
+      {codes.length === 0 && (
+        <div className="py-4 px-5 text-[13px] text-ink-faint">Nenhum pavimento classificado ainda — clique em um pavimento abaixo para classificar.</div>
+      )}
+      {codes.map((code, i) => {
+        const cnae = divMap[code]?.cnae
+        const temCnaeDisponivel = Object.keys(cnaesDiv(code)).length > 0
+        const descCnae = cnae ? (divMap[code]?.cnaeDesc || cnaesDiv(code)[cnae]?.descricao || '') : ''
+        const nomeDiv = (ocupacoes[code.charAt(0)]?.divisoes || {})[code] || code
+        return (
+          <div key={code} className={`py-4 px-5 grid grid-cols-[minmax(0,1fr)_auto] gap-x-8 gap-y-3 items-center max-[760px]:grid-cols-1 ${i > 0 ? 'border-t border-solid border-border-2' : ''}`}>
+            <div className="min-w-0">
+              <div className="flex items-start gap-2.5">
+                <span className="shrink-0 tabular-nums text-[13px] font-bold text-ink py-0.5 px-2 rounded-md bg-bg border border-solid border-border">{code}</span>
+                <div className="min-w-0">
+                  <div className="text-[14px] font-semibold text-ink leading-[1.35]">{nomeDiv} <Obrigatorio id={`${est.id}.carga.${code}`}/></div>
+                  {cnae ? (
+                    <div className="text-[12px] text-ink-muted leading-[1.5] mt-1"><span className="tabular-nums text-ink-faint mr-1.5">{cnae}</span>{descCnae}</div>
+                  ) : temCnaeDisponivel && (
+                    <div className="text-[12px] text-amber mt-1">Sem CNAE — abra um pavimento desta divisão e escolha a atividade</div>
+                  )}
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5 mt-2.5 pl-[2px]">
+                <Icon name="stair" size={12} className="text-ink-hint"/>
+                {papeisDe(code).map(({ pav, papel }) => (
+                  <button key={`${pav.id}-${papel}`} type="button" onClick={() => onOpen(pav.id)} title="Abrir a classificação deste pavimento"
+                    className={`inline-flex items-center gap-1.5 text-[11px] rounded-full pl-2.5 pr-2 py-0.5 border border-solid cursor-pointer hover:brightness-125 ${TOM_PAPEL[papel]}`}>
+                    {pav.label}<span className="opacity-70">· {ROTULO_PAPEL[papel]}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+            <CargaCampo est={est} code={code} divMap={divMap} cargaDaEst={cargaDaEst} dispatch={dispatch} cnaesDiv={cnaesDiv}/>
+          </div>
+        )
+      })}
+
+      {semDivisao.length > 0 && (
+        <div className={`py-3.5 px-5 flex flex-wrap items-center gap-2 bg-bg ${codes.length ? 'border-t border-solid border-border-2' : ''}`}>
+          <span className="text-[12px] text-ink-faint mr-1">Pavimentos a classificar:</span>
+          {semDivisao.map(p => (
+            <button key={p.id} type="button" onClick={() => onOpen(p.id)}
+              className="inline-flex items-center gap-1.5 text-[12px] rounded-full px-3 py-1 border border-dashed border-border-2 text-ink-muted bg-transparent cursor-pointer hover:border-ink-hint hover:text-ink">
+              <Icon name="stair" size={12}/>{p.label}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {codes.length > 1 && maxQ > 0 && (
+        <div className="py-3 px-5 bg-surface-2 border-t border-solid border-border-2 flex items-center justify-between gap-4 text-[12px]">
+          <span className="text-ink-muted">Maior carga da estrutura</span>
+          <span className={`font-semibold ${corMax}`}>{fmtNum(maxQ)} MJ/m² — {getLbl(maxQ)}</span>
+        </div>
+      )}
+    </div>
+  )
+}
+
+// ── Step 4 principal ──────────────────────────────────────────────────
+export default function Step4({ step, totalSteps }) {
+  const { state } = useProjeto()
   const estruturasDivs = useCargaSync()
   const { search } = useLocation()
   const alvoAudit = new URLSearchParams(search).get('audit') || ''
@@ -648,7 +737,7 @@ export default function Step4({ step, totalSteps }) {
       <div className="mb-[26px]">
         <div className="text-[11px] text-red uppercase tracking-[.08em] font-semibold mb-[5px]">Etapa {step} de {totalSteps}</div>
         <h2 className="text-[22px] font-semibold text-ink mb-[5px]">Classificacao e carga de incendio</h2>
-        <p className="text-[13px] text-ink-faint leading-[1.6]">Em cada estrutura, clique em um pavimento para classificar sua ocupacao (principal e secundarias). A carga de incendio de cada divisao aparece logo abaixo, calculada pelo CNAE escolhido.</p>
+        <p className="text-[13px] text-ink-faint leading-[1.6]">Em cada estrutura, clique em um pavimento para classificar sua ocupacao (principal e secundarias). Cada divisao aparece uma vez, com os pavimentos onde ocorre e a carga de incendio calculada pelo CNAE (ou por levantamento).</p>
       </div>
 
       {state.pavimentos.length === 0
@@ -659,23 +748,8 @@ export default function Step4({ step, totalSteps }) {
             const classificacaoEst = classificarPavimentos(pavsEst, est.areaTotal)
             return (
               <EstruturaSection key={est.id} titulo={est.nome} extra={<EstruturaHeaderInfo estrutura={est} mostrar={['area', 'ocupacao']}/> }>
-                <div>
-                  <div className={blockTitle}>1 · Classificação por pavimento</div>
-                  {pavsEst.map(pav => (
-                    <PavCard key={pav.id} pav={pav} classificacao={classificacaoEst} onOpen={() => setOpenId(pav.id)}/>
-                  ))}
-                </div>
-                {(() => {
-                  const d = estruturasDivs.find(x => x.est.id === est.id)
-                  if (!d) return null
-                  return (
-                    <div className="mt-6">
-                      <div className={blockTitle}>2 · Carga de incêndio por divisão <span className="normal-case tracking-normal font-normal text-ink-hint">MJ/m² · tabela do CNAE ou levantamento</span></div>
-                      <CargaDivisoes est={est} divMap={d.divMap} keys={d.keys}
-                        cargaDaEst={state.cargaState[est.id] || {}} dispatch={dispatch} ocupacoes={ocupacoes} cnaesDiv={cnaesDiv}/>
-                    </div>
-                  )
-                })()}
+                <ClassificacaoECarga est={est} pavs={pavsEst} classificacao={classificacaoEst}
+                  dados={estruturasDivs.find(x => x.est.id === est.id)} onOpen={setOpenId}/>
               </EstruturaSection>
             )
           })
