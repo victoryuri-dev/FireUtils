@@ -18,7 +18,9 @@ export function useWizard(total = 8) {
   // configStep de antes de uma etapa ser removida do wizard (ex.: Step7)
   // — sem isso, um projeto que já tinha chegado na etapa removida ficaria
   // preso numa posição que não existe mais.
-  const unlocked = Math.min(state.configUnlocked || 1, total)
+  // Navegação livre: todas as etapas ficam acessíveis desde o início, sem
+  // exigir o preenchimento de uma para abrir a próxima.
+  const unlocked = total
   const parsed = parseInt(stepParam, 10)
   // URL sem número (primeiro acesso) ou fora do intervalo liberado: usa a
   // última etapa conhecida do projeto como ponto de partida — o efeito
@@ -29,22 +31,21 @@ export function useWizard(total = 8) {
 
   const next = useCallback(() => {
     if (step >= total) return
-    const novoUnlocked = Math.max(unlocked, step + 1)
     navigate(`/projeto/${id}/config/${step + 1}`)
-    setWizard(step + 1, novoUnlocked)
-  }, [step, total, unlocked, id, navigate, setWizard])
+    setWizard(step + 1, Math.max(state.configUnlocked || 1, step + 1))
+  }, [step, total, state.configUnlocked, id, navigate, setWizard])
 
   const prev = useCallback(() => {
     if (step <= 1) return
     navigate(`/projeto/${id}/config/${step - 1}`)
-    setWizard(step - 1, unlocked)
-  }, [step, unlocked, id, navigate, setWizard])
+    setWizard(step - 1, state.configUnlocked || 1)
+  }, [step, state.configUnlocked, id, navigate, setWizard])
 
   const goTo = useCallback((n) => {
     if (n < 1 || n > unlocked) return
     navigate(`/projeto/${id}/config/${n}`)
-    setWizard(n, unlocked)
-  }, [unlocked, id, navigate, setWizard])
+    setWizard(n, Math.max(state.configUnlocked || 1, n))
+  }, [unlocked, state.configUnlocked, id, navigate, setWizard])
 
   // Corrige a URL quando ela ainda não tem o número certo (sem etapa, etapa
   // antiga de antes de uma troca, ou uma fora do intervalo liberado).

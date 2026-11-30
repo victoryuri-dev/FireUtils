@@ -3,8 +3,6 @@ import StepsNav from '../components/layout/StepsNav'
 import Icon     from '../components/ui/Icon'
 import { useWizard } from '../hooks/useWizard'
 import { useStepStatus } from '../hooks/useStepStatus'
-import { useAuditoria } from '../context/AuditoriaContext'
-import { useState } from 'react'
 import Step1 from '../components/steps/Step1'
 import Step2 from '../components/steps/Step2'
 import Step3 from '../components/steps/Step3'
@@ -54,37 +52,27 @@ export default function ConfiguracaoPage({ onGoDashboard }) {
   const STEPS_CONFIG = dimensionamento ? STEPS_CONFIG_DIMENSIONAMENTO : STEPS_CONFIG_COMPLETO
   const ordem = dimensionamento ? ORDEM_DIMENSIONAMENTO : ORDEM_COMPLETO
 
-  const { step, totalSteps, unlocked, next, prev, goTo, isUnlocked } = useWizard(STEPS_CONFIG.length)
+  const { step, totalSteps, next, prev, goTo, isUnlocked } = useWizard(STEPS_CONFIG.length)
   const getStatus = useStepStatus()
-  const { pendencias } = useAuditoria()
-  const [tentouAvancar, setTentouAvancar] = useState(false)
-  const pendenciasEtapa = pendencias.filter(c => step === totalSteps ? !!c.etapa : c.etapa === ordem[step - 1])
-  const avancar = () => {
-    if (pendenciasEtapa.length) { setTentouAvancar(true); return }
-    setTentouAvancar(false)
-    next()
-  }
-  const finalizar = () => {
-    if (pendenciasEtapa.length) { setTentouAvancar(true); return }
-    onGoDashboard()
-  }
+  // Navegação livre entre as etapas: nada impede avançar com campos pendentes
+  // (as pendências aparecem na Auditoria/Dashboard).
+  const avancar = next
+  const finalizar = onGoDashboard
   const ActiveStep = STEPS[ordem[step - 1]]
 
   return (
     <div className="flex flex-1 overflow-hidden">
       <StepsNav
-        steps={STEPS_CONFIG.slice(0, unlocked)}
+        steps={STEPS_CONFIG}
         current={step}
         isUnlocked={isUnlocked}
-        getStatus={(n) => getStatus(ordem[n - 1])}
+        // Só etapa concluída fica verde; a pendente ou não visitada fica cinza.
+        getStatus={(n) => getStatus(ordem[n - 1]) === 'done' ? 'done' : undefined}
         onGo={goTo}
       />
       <div className="flex-1 overflow-y-auto">
         {ActiveStep && <ActiveStep step={step} totalSteps={totalSteps}/>}
 
-        {tentouAvancar && pendenciasEtapa.length > 0 && <div className="max-w-[980px] mx-auto px-10 mb-20" role="alert">
-          <div className="ibox red"><Icon name="warn" size={14}/><span>Preencha os campos obrigatórios desta etapa para avançar: {pendenciasEtapa.map(c => `${c.rotulo}${c.contexto ? ` (${c.contexto})` : ''}`).join('; ')}.</span></div>
-        </div>}
         {/* Navegação do wizard — no fim do formulário, rola junto com o conteúdo */}
         <div className="max-w-[980px] mx-auto px-10 pb-16 -mt-16 flex items-center justify-between border-t border-solid border-border pt-6">
           <div className="text-xs text-ink-faint flex items-center gap-1.5">
