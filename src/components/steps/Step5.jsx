@@ -39,7 +39,7 @@ export function cargaDaDivisao(divMap, cargaDaEst, code, cnaesDiv) {
 
 export { getCls, getLbl }
 
-export function CargaCampo({ est, code, divMap, cargaDaEst, dispatch, cnaesDiv }) {
+export function CargaCampo({ est, code, divMap, cargaDaEst, dispatch, cnaesDiv, alinhar = 'end' }) {
   const st = cargaDaEst[code] || { metodo:'tabela', valorManual:'' }
   const cnae = divMap[code]?.cnae
   const q = cargaDaDivisao(divMap, cargaDaEst, code, cnaesDiv)
@@ -57,7 +57,7 @@ export function CargaCampo({ est, code, divMap, cargaDaEst, dispatch, cnaesDiv }
   }
 
   return (
-    <div className="flex flex-col items-end gap-1.5">
+    <div className={`flex flex-col gap-1.5 ${alinhar === 'start' ? 'items-start' : 'items-end'}`}>
       <div className="flex items-baseline gap-1.5">
         {porLevantamento ? (
           <><Obrigatorio id={`${est.id}.carga.${code}`}/><input type="number" value={st.valorManual}
