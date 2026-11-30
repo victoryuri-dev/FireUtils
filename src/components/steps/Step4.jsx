@@ -666,34 +666,41 @@ function ClassificacaoECarga({ est, pavs, classificacao, dados, onOpen }) {
       {codes.length === 0 && (
         <div className="py-4 px-5 text-[13px] text-ink-faint">Nenhum pavimento classificado ainda — clique em um pavimento abaixo para classificar.</div>
       )}
+      {codes.length > 0 && (
+        <div className="hidden min-[760px]:grid grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_190px] gap-x-6 py-2 px-5 bg-surface-2 border-b border-solid border-border-2 text-[10px] font-medium text-ink-faint uppercase tracking-[.08em]">
+          <span>Ocupação e atividade (CNAE)</span><span>Onde ocorre</span><span className="text-right">Carga de incêndio</span>
+        </div>
+      )}
       {codes.map((code, i) => {
         const cnae = divMap[code]?.cnae
         const temCnaeDisponivel = Object.keys(cnaesDiv(code)).length > 0
         const descCnae = cnae ? (divMap[code]?.cnaeDesc || cnaesDiv(code)[cnae]?.descricao || '') : ''
         const nomeDiv = (ocupacoes[code.charAt(0)]?.divisoes || {})[code] || code
+        const q = cargaDaDivisao(divMap, cargaDaEst, code, cnaesDiv)
+        const barra = !q ? 'bg-border' : getCls(q) === 'low' ? 'bg-green' : getCls(q) === 'med' ? 'bg-amber' : 'bg-red'
         return (
-          <div key={code} className={`py-4 px-5 grid grid-cols-[minmax(0,1fr)_auto] gap-x-8 gap-y-3 items-center max-[760px]:grid-cols-1 ${i > 0 ? 'border-t border-solid border-border-2' : ''}`}>
-            <div className="min-w-0">
-              <div className="flex items-start gap-2.5">
-                <span className="shrink-0 tabular-nums text-[13px] font-bold text-ink py-0.5 px-2 rounded-md bg-bg border border-solid border-border">{code}</span>
-                <div className="min-w-0">
-                  <div className="text-[14px] font-semibold text-ink leading-[1.35]">{nomeDiv} <Obrigatorio id={`${est.id}.carga.${code}`}/></div>
-                  {cnae ? (
-                    <div className="text-[12px] text-ink-muted leading-[1.5] mt-1"><span className="tabular-nums text-ink-faint mr-1.5">{cnae}</span>{descCnae}</div>
-                  ) : temCnaeDisponivel && (
-                    <div className="text-[12px] text-amber mt-1">Sem CNAE — abra um pavimento desta divisão e escolha a atividade</div>
-                  )}
-                </div>
+          <div key={code} className={`relative py-4 pl-6 pr-5 grid grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_190px] gap-x-6 gap-y-3 items-start max-[760px]:grid-cols-1 ${i > 0 ? 'border-t border-solid border-border-2' : ''}`}>
+            <span className={`absolute left-0 top-0 bottom-0 w-1 ${barra}`} aria-hidden="true"/>
+            <div className="min-w-0 flex items-start gap-3">
+              <span className="shrink-0 tabular-nums text-[14px] font-bold text-ink py-1 px-2.5 rounded-md bg-bg border border-solid border-border">{code}</span>
+              <div className="min-w-0">
+                <div className="text-[14px] font-semibold text-ink leading-[1.35]">{nomeDiv} <Obrigatorio id={`${est.id}.carga.${code}`}/></div>
+                {cnae ? (
+                  <div className="text-[12px] text-ink-muted leading-[1.5] mt-1"><span className="tabular-nums text-ink-faint mr-1.5">{cnae}</span>{descCnae}</div>
+                ) : temCnaeDisponivel && (
+                  <div className="text-[12px] text-amber mt-1">Sem CNAE — abra um pavimento desta divisão e escolha a atividade</div>
+                )}
               </div>
-              <div className="flex flex-wrap items-center gap-1.5 mt-2.5 pl-[2px]">
-                <Icon name="stair" size={12} className="text-ink-hint"/>
-                {papeisDe(code).map(({ pav, papel }) => (
-                  <button key={`${pav.id}-${papel}`} type="button" onClick={() => onOpen(pav.id)} title="Abrir a classificação deste pavimento"
-                    className={`inline-flex items-center gap-1.5 text-[11px] rounded-full pl-2.5 pr-2 py-0.5 border border-solid cursor-pointer hover:brightness-125 ${TOM_PAPEL[papel]}`}>
-                    {pav.label}<span className="opacity-70">· {ROTULO_PAPEL[papel]}</span>
-                  </button>
-                ))}
-              </div>
+            </div>
+            <div className="flex flex-col items-start gap-1.5">
+              {papeisDe(code).map(({ pav, papel }) => (
+                <button key={`${pav.id}-${papel}`} type="button" onClick={() => onOpen(pav.id)} title="Abrir a classificação deste pavimento"
+                  className="inline-flex items-center gap-2 text-[12px] text-ink-muted bg-transparent border-0 p-0 cursor-pointer hover:text-ink">
+                  <Icon name="stair" size={12} className="text-ink-hint"/>
+                  <span>{pav.label}</span>
+                  <span className={`text-[10px] rounded-full px-2 py-px border border-solid ${TOM_PAPEL[papel]}`}>{ROTULO_PAPEL[papel]}</span>
+                </button>
+              ))}
             </div>
             <CargaCampo est={est} code={code} divMap={divMap} cargaDaEst={cargaDaEst} dispatch={dispatch} cnaesDiv={cnaesDiv}/>
           </div>

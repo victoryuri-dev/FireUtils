@@ -57,26 +57,24 @@ export function CargaCampo({ est, code, divMap, cargaDaEst, dispatch, cnaesDiv }
   }
 
   return (
-    <div className="flex flex-col items-end gap-2.5">
-      <div className="inline-flex p-0.5 rounded-md bg-surface-2 border border-solid border-border" role="group" aria-label="Método de determinação da carga">
+    <div className="flex flex-col items-end gap-1.5">
+      <div className="flex items-baseline gap-1.5">
+        {porLevantamento ? (
+          <><Obrigatorio id={`${est.id}.carga.${code}`}/><input type="number" value={st.valorManual}
+            onChange={e => dispatch({ type:'SET_CARGA', estruturaId: est.id, code, changes:{ valorManual: e.target.value } })}
+            className="w-[110px] text-right text-[18px] font-bold" placeholder="0" aria-label={`Carga de incêndio de ${code}`}/></>
+        ) : (
+          <span className={`text-[28px] font-bold leading-none tabular-nums ${!cls ? 'text-ink-faint' : cls === 'low' ? 'text-green' : cls === 'med' ? 'text-amber' : 'text-red'} ${!cnae ? 'opacity-50' : ''}`}>{q != null ? fmtNum(q, 2, q) : '—'}</span>
+        )}
+        <span className="text-[11px] text-ink-faint whitespace-nowrap">MJ/m²</span>
+      </div>
+      {cls && <span className={`carga-class ${cls}`}>{getLbl(q || 0)}</span>}
+      <div className="inline-flex p-0.5 rounded-md bg-surface-2 border border-solid border-border mt-1" role="group" aria-label="Método de determinação da carga">
         {[['tabela', 'Tabela', 'Por tabela normativa'], ['levantamento', 'Levantamento', 'Por levantamento']].map(([valor, rotulo, dica]) => (
           <button key={valor} type="button" title={dica} aria-pressed={st.metodo === valor} onClick={() => setMetodo(valor)}
-            className={`py-1 px-3 rounded text-[11px] font-medium border-0 cursor-pointer transition-colors duration-150 ${st.metodo === valor ? 'bg-surface text-ink' : 'bg-transparent text-ink-faint hover:text-ink-muted'}`}
+            className={`py-0.5 px-2.5 rounded text-[10px] font-medium border-0 cursor-pointer transition-colors duration-150 ${st.metodo === valor ? 'bg-surface text-ink' : 'bg-transparent text-ink-faint hover:text-ink-muted'}`}
           >{rotulo}</button>
         ))}
-      </div>
-      <div className="flex items-center gap-3">
-        {cls && <span className={`carga-class ${cls}`}>{getLbl(q || 0)}</span>}
-        <div className="flex items-baseline gap-1.5">
-          {porLevantamento ? (
-            <><Obrigatorio id={`${est.id}.carga.${code}`}/><input type="number" value={st.valorManual}
-              onChange={e => dispatch({ type:'SET_CARGA', estruturaId: est.id, code, changes:{ valorManual: e.target.value } })}
-              className="w-[96px] text-right" placeholder="0" aria-label={`Carga de incêndio de ${code}`}/></>
-          ) : (
-            <span className={`text-[22px] font-bold leading-none tabular-nums ${!cls ? 'text-ink-faint' : cls === 'low' ? 'text-green' : cls === 'med' ? 'text-amber' : 'text-red'} ${!cnae ? 'opacity-50' : ''}`}>{q != null ? fmtNum(q, 2, q) : '—'}</span>
-          )}
-          <span className="text-[11px] text-ink-faint whitespace-nowrap">MJ/m²</span>
-        </div>
       </div>
     </div>
   )
