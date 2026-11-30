@@ -369,8 +369,6 @@ export default function Step2({ step, totalSteps }) {
         )}
       </FormSection>
 
-      {!dimensionamento && <TipoProjetoBox/>}
-
       {/* Estruturas */}
       <FormSection title={<>Estruturas <Obrigatorio id="estruturas"/></>}>
         {state.estruturas.map((est, i) => (
@@ -380,6 +378,8 @@ export default function Step2({ step, totalSteps }) {
           <Icon name="plus" size={11}/> Adicionar estrutura
         </button>
       </FormSection>
+
+      {!dimensionamento && <TipoProjetoBox/>}
 
       {!dimensionamento && !oculto('caracteristicasEstrutura') && (
         <FormSection title="Características construtivas">
