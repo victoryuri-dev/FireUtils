@@ -17,7 +17,7 @@ function NavItem({ pageKey, icon, iconNode, label, hoverLabel, onClick, activePa
       onClick={onClick || (() => onNavigate(pageKey))}
       title={collapsed ? label : undefined}
       className={[
-        'group relative w-full flex items-center gap-2.5 cursor-pointer whitespace-nowrap transition-[background-color,color] duration-100 text-[13px] border-l-2 border-y-0 border-r-0 border-solid',
+        `group relative w-full flex items-center gap-2.5 cursor-pointer whitespace-nowrap ${auto ? '' : 'transition-[background-color,color] duration-100'} text-[13px] border-l-2 border-y-0 border-r-0 border-solid`,
         collapsed ? 'py-2.5 px-0 justify-center' : 'py-2.5 px-5 justify-start',
         active
           ? 'text-white font-medium bg-[rgba(204,26,50,.18)] border-l-red'
@@ -28,7 +28,13 @@ function NavItem({ pageKey, icon, iconNode, label, hoverLabel, onClick, activePa
     >
       {iconNode || <Icon name={icon} size={18} className="shrink-0"/>}
       {!collapsed && (hoverLabel
-        ? <span className="overflow-hidden text-ellipsis"><span className="group-hover:hidden">{label}</span><span className="hidden group-hover:inline">{hoverLabel}</span></span>
+        ? (
+          // Troca de texto em slide lateral: o rótulo sai para a esquerda e o do hover entra pela direita.
+          <span className="relative flex-1 min-w-0 overflow-hidden h-[1.3em] leading-[1.3em]">
+            <span className="block truncate transition-[translate,opacity] duration-300 ease-out motion-reduce:transition-none group-hover:-translate-x-full group-hover:opacity-0">{label}</span>
+            <span className="absolute inset-0 truncate translate-x-full opacity-0 transition-[translate,opacity] duration-300 ease-out motion-reduce:transition-none group-hover:translate-x-0 group-hover:opacity-100">{hoverLabel}</span>
+          </span>
+        )
         : <span className="overflow-hidden text-ellipsis">{label}</span>)}
     </button>
   )

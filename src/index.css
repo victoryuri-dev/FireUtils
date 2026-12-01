@@ -110,10 +110,10 @@
      nenhum fique sincronizado com outro. */
   .btn-auto,.btn-auto:hover{position:relative;isolation:isolate;overflow:hidden;
     background-image:linear-gradient(135deg,rgba(204,26,50,var(--auto-a)) 0,transparent var(--auto-s));
-    transition:--auto-a .45s ease,--auto-s .45s ease,background-color .2s,border-color .2s,color .2s}
+    transition:--auto-a .6s ease,--auto-s .6s ease,background-color .2s,border-color .2s,color .2s}
   /* O `background` do .btn-ghost:hover zera o background-image; reafirma o degradê no hover. */
   .btn-auto.btn-ghost:hover{background-image:linear-gradient(135deg,rgba(204,26,50,var(--auto-a)) 0,transparent var(--auto-s))}
-  .btn-auto:hover:not(:disabled){--auto-a:.48;--auto-s:84%}
+  .btn-auto:hover:not(:disabled){--auto-a:.52;--auto-s:88%}
   .btn-auto::before,.btn-auto::after{content:"";position:absolute;z-index:-1;pointer-events:none;opacity:0;filter:blur(.5px)}
   .btn-auto::after{top:-70px;left:-50px;width:26px;height:190px;background:linear-gradient(90deg,transparent,rgba(234,19,48,.10) 38%,rgba(234,19,48,.38) 82%,rgba(255,82,104,.55));transform:translate3d(-30px,0,0) rotate(39deg)}
   .btn-auto::before{top:-70px;left:-70px;width:12px;height:190px;background:linear-gradient(90deg,transparent,rgba(234,19,48,.14) 40%,rgba(255,82,104,.6));transform:translate3d(-30px,0,0) rotate(39deg)}
