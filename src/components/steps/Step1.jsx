@@ -80,15 +80,14 @@ export default function Step1({ step, totalSteps }) {
         <input value={state.nome} onChange={set('nome')} placeholder="Ex: Edificio Comercial Centro" className="text-[15px] py-3"/>
       </div>
 
-      <FormSection title="Responsavel pelo uso" description="Empresa ou pessoa que ocupa o imovel — pode ser diferente do proprietario.">
-        <div className="ibox blue"><Icon name="info" size={14} color="var(--color-blue)" className="shrink-0"/><span>Buscar pelo CNPJ preenche os dados abaixo automaticamente.</span></div>
-
+      <FormSection title="Responsavel pelo uso">
         <div className="fg mb-3">
           <label>CNPJ <Obrigatorio id={'respCNPJ'}/></label>
           <div className="flex gap-2 items-stretch">
             <input value={state.respCNPJ} onChange={setCNPJ} placeholder="00.000.000/0000-00" className="flex-1"/>
             <button type="button" className="btn-ghost btn-auto shrink-0 justify-center px-4" disabled={loading} onClick={() => buscar(state.respCNPJ)}>
               <Icon name="search" size={12}/> {loading ? 'Buscando...' : 'Preencher pelo CNPJ'}
+              <InfoTip side="bottom" align="end" text={'Responsavel pelo uso: empresa ou pessoa que ocupa o imovel — pode ser diferente do proprietario.\nBuscar pelo CNPJ preenche os dados abaixo automaticamente.'}/>
             </button>
           </div>
           {error && (
