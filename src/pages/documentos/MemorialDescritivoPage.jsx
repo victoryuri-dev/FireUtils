@@ -332,6 +332,7 @@ function Caracterizacao({ state, porEstrutura }) {
 
             <div className={TEXTO_PEQUENO}>
               <div><strong>Quantidade de pavimentos:&nbsp;</strong>{fmtNum(pavimentos, 0)}</div>
+              {(est.mezaninos || []).length > 0 && <div><strong>Quantidade de mezaninos:&nbsp;</strong>{fmtNum(est.mezaninos.length, 0)}</div>}
               <div><strong>Área construída:&nbsp;</strong>{est.areaTotal ? fmtUn(est.areaTotal, 'm²', 2, `${est.areaTotal} m²`) : '—'}</div>
               <div><strong>Altura para fins de classificação das medidas de segurança:&nbsp;</strong>{alturaClassifTxt || '—'}</div>
               <div><strong>Classificação quanto à altura:&nbsp;</strong>{tipoEst ? `Tipo ${tipoEst.classe} - ${tipoEst.nome}` : '—'}</div>

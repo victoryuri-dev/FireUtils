@@ -11,6 +11,7 @@ import FormSection from '../ui/FormSection'
 import SwitchToggle from '../ui/SwitchToggle'
 import InfoTip from '../ui/InfoTip'
 import { useSaidaModal } from '../../hooks/useSaidaModal'
+import { situacaoMezanino, MEZANINO } from '../../data/mezanino'
 import InputNumero from '../ui/InputNumero'
 import { Chip } from '../ui/EstruturaHeaderInfo'
 import { fmtUn } from '../../utils/numero'
@@ -71,13 +72,27 @@ function EstruturaModal({ est, index, dispatch, onClose }) {
   // A área construída total da estrutura é SEMPRE a soma das áreas dos
   // pavimentos (linha "Total" da lista) — sem campo próprio pra digitar. Sem
   // nenhuma área informada ainda, mantém o total que o projeto já tinha.
-  const totalExibido = somaPavs > 0 ? somaPavs : (parseFloat(est.areaTotal) || 0)
+  // Mezaninos (est.mezaninos) não são pavimentos: ficam numa lista própria, mas a
+  // área deles entra na área construída total.
+  const mezs = est.mezaninos || []
+  const somaMez = Math.round(mezs.reduce((t, m) => t + (parseFloat(m.area) || 0), 0) * 100) / 100
+  const somaTotal = Math.round((somaPavs + somaMez) * 100) / 100
+  const totalExibido = somaTotal > 0 ? somaTotal : (parseFloat(est.areaTotal) || 0)
+  const hospedeiroPadrao = pavsEst.find(p => p.tipo === 'terreo')?.id || pavsEst[pavsEst.length - 1]?.id || ''
+  const salvarMezaninos = lista => dispatch({ type:'SET_ESTRUTURA_FIELD', id: est.id, field:'mezaninos', value: lista })
+  const alterarMezanino = (id, changes) => salvarMezaninos(mezs.map(m => m.id === id ? { ...m, ...changes } : m))
+  const setQtdMezaninos = e => {
+    const n = Math.max(0, parseInt(e.target.value) || 0)
+    const lista = mezs.slice(0, n)
+    while (lista.length < n) lista.push({ id: `${est.id}-mez-${Date.now().toString(36)}${lista.length}`, nome: `Mezanino ${lista.length + 1}`, hospedeiroId: hospedeiroPadrao, area: '' })
+    salvarMezaninos(lista)
+  }
   const prevSoma = useRef(null)
   useEffect(() => {
-    const alvo = somaPavs > 0 ? String(somaPavs) : (prevSoma.current > 0 ? '' : null)
-    prevSoma.current = somaPavs
+    const alvo = somaTotal > 0 ? String(somaTotal) : (prevSoma.current > 0 ? '' : null)
+    prevSoma.current = somaTotal
     if (alvo !== null && est.areaTotal !== alvo) dispatch({ type:'SET_ESTRUTURA_FIELD', id: est.id, field:'areaTotal', value: alvo })
-  }, [somaPavs])
+  }, [somaTotal])
 
   const nPav   = parseInt(est.nPavimentos) || 1
   const sub    = parseInt(est.nSubsolos)   || 0
@@ -158,6 +173,9 @@ function EstruturaModal({ est, index, dispatch, onClose }) {
               <div className="fg"><label className="min-h-[26px] items-center">No de pavimentos acima do solo <Obrigatorio id={`${est.id}.nPavimentos`}/></label><Contador min={1} max={50} value={est.nPavimentos} onChange={handleNPav} rotulo="pavimento"/></div>
               <div className="fg"><label className="min-h-[26px] items-center">No de subsolos</label><Contador min={0} max={20} value={est.nSubsolos} onChange={handleNSub} rotulo="subsolo"/></div>
             </div>
+            <div className="g2 mb-3 items-end !gap-x-8">
+              <div className="fg"><label className="min-h-[26px] items-center">No de mezaninos <InfoTip text={`Mezanino não conta como pavimento quando sua área não ultrapassa 1/3 da área do pavimento onde se situa, limitada a ${MEZANINO.areaMaxM2} m². Acima disso, conta como pavimento e deve entrar na quantidade de pavimentos acima.`}/></label><Contador min={0} max={20} value={mezs.length} onChange={setQtdMezaninos} rotulo="mezanino"/></div>
+            </div>
 
             {pavsEst.length > 0 && (
               <div className="border border-solid border-border rounded-md divide-y divide-solid divide-border">
@@ -171,12 +189,44 @@ function EstruturaModal({ est, index, dispatch, onClose }) {
                     </div>
                   </div>
                 ))}
-                <div className="grid grid-cols-[minmax(0,1fr)_190px] items-center gap-3 py-2.5 px-3 bg-surface-2 rounded-b-md">
-                  <span className="flex items-center gap-1.5 text-[13px] font-semibold text-ink">Área construída total (m²) <Obrigatorio id={`${est.id}.areaTotal`}/></span>
-                  <span className="text-right text-[14px] font-bold text-ink tabular-nums pr-3" title="Soma das áreas dos pavimentos">{totalExibido > 0 ? fmtUn(totalExibido, 'm²') : '—'}</span>
-                </div>
               </div>
             )}
+            {mezs.length > 0 && (
+              <div className="border border-solid border-border rounded-md divide-y divide-solid divide-border mt-3">
+                {mezs.map(m => {
+                  const sit = situacaoMezanino(m, pavsEst)
+                  return (
+                    <div key={m.id} className="py-2 px-3">
+                      <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,150px)_150px] items-center gap-3 max-[560px]:grid-cols-1">
+                        <span className="flex items-center gap-2 min-w-0"><Icon name="stair" size={13} className="text-ink-faint shrink-0"/>
+                          <InlineEditableNome value={m.nome} onCommit={nome => alterarMezanino(m.id, { nome })} textClassName="text-[13px] text-ink-muted truncate"/>
+                        </span>
+                        <div className="fg [&_select]:h-9 [&_select]:text-[12px]">
+                          <select value={m.hospedeiroId || ''} onChange={e => alterarMezanino(m.id, { hospedeiroId: e.target.value })} aria-label={`Pavimento onde ${m.nome} se situa`} title="Pavimento onde o mezanino se situa">
+                            {pavsEst.map(p => <option key={p.id} value={p.id}>em {p.label}</option>)}
+                          </select>
+                        </div>
+                        <div className="fg [&_input]:text-right [&_input]:h-9">
+                          <ComUnidade unidade="m²"><InputNumero value={m.area} onChange={e => alterarMezanino(m.id, { area: e.target.value })} aria-label={`Área de ${m.nome} (m²)`}/></ComUnidade>
+                        </div>
+                      </div>
+                      {sit.excede != null && (
+                        <div className={`text-[11px] mt-1.5 pl-[21px] ${sit.excede ? 'text-amber' : 'text-green'}`}>
+                          {sit.excede
+                            ? `Passa do limite de ${fmtUn(sit.limite, 'm²')} (1/3 de ${sit.hospedeiro?.label}, máx. ${MEZANINO.areaMaxM2} m²): conta como pavimento — inclua-o na quantidade de pavimentos.`
+                            : `Dentro do limite de ${fmtUn(sit.limite, 'm²')}: não conta como pavimento.`}
+                        </div>
+                      )}
+                    </div>
+                  )
+                })}
+              </div>
+            )}
+
+            <div className="grid grid-cols-[minmax(0,1fr)_190px] items-center gap-3 py-2.5 px-3 mt-3 border border-solid border-border rounded-md bg-surface-2">
+              <span className="flex items-center gap-1.5 text-[13px] font-semibold text-ink">Área construída total (m²) <Obrigatorio id={`${est.id}.areaTotal`}/></span>
+              <span className="text-right text-[14px] font-bold text-ink tabular-nums pr-3" title="Soma das áreas dos pavimentos e mezaninos">{totalExibido > 0 ? fmtUn(totalExibido, 'm²') : '—'}</span>
+            </div>
           </div>
 
           {/* Alturas */}
