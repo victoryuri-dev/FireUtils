@@ -9,7 +9,7 @@ import AnelCompletude from '../ui/AnelCompletude'
 
 // Lista completa de sistemas — mesma ordem do Step7
 
-function NavItem({ pageKey, icon, iconNode, label, onClick, activePage, collapsed, onNavigate }) {
+function NavItem({ pageKey, icon, iconNode, label, onClick, activePage, collapsed, onNavigate, auto }) {
   const active = activePage === pageKey
   return (
     <button
@@ -23,6 +23,7 @@ function NavItem({ pageKey, icon, iconNode, label, onClick, activePage, collapse
           ? 'text-white font-medium bg-[rgba(204,26,50,.18)] border-l-red'
           : 'text-[#b0b0b9] font-normal bg-transparent border-l-transparent hover:bg-[#1a1a20] hover:text-white',
         active && collapsed ? 'border-r-2 border-r-solid border-r-red' : '',
+        auto ? 'btn-auto' : '',
       ].filter(Boolean).join(' ')}
     >
       {iconNode || <Icon name={icon} size={18} className="shrink-0"/>}
@@ -116,7 +117,7 @@ export default function ProjectAside({ activePage, onNavigate }) {
       <div className="py-1.5 border-b border-solid border-[#2b2b32] shrink-0">
         <NavItem pageKey="dashboard" icon="dash"     label="Dashboard" {...itemProps}/>
         <NavItem pageKey="config"    icon="settings" label="Configuração" {...itemProps}/>
-        <NavItem pageKey="auditoria" iconNode={<span className="w-[18px] h-[18px] grid place-items-center shrink-0"><AnelCompletude size={18}/></span>} label="Auditar projeto" {...itemProps}/>
+        <NavItem pageKey="auditoria" auto iconNode={<span className="w-[18px] h-[18px] grid place-items-center shrink-0"><AnelCompletude size={18}/></span>} label="Auditar projeto" {...itemProps}/>
       </div>
 
       {/* Medidas de segurança + Documentos */}
