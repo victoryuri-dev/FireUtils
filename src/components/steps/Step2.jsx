@@ -239,20 +239,20 @@ function EstruturaModal({ est, index, dispatch, onClose }) {
           {/* Alturas */}
           <div>
             <div className="text-[10px] font-medium text-ink-faint uppercase tracking-[.06em] mb-2">Alturas</div>
-            <div className="grid gap-x-4 gap-y-3 grid-cols-[repeat(auto-fit,minmax(150px,1fr))]">
+            <div className="grid gap-x-4 gap-y-3 items-end grid-cols-[repeat(auto-fit,minmax(150px,1fr))]">
               <div className="fg">
-                <label>Altura total (m) <InfoTip text="medida entre o nível do solo ao ponto mais alto da edificação"/></label>
+                <label>Altura total <InfoTip text="medida entre o nível do solo ao ponto mais alto da edificação"/></label>
                 <ComUnidade unidade="m"><InputNumero step="0.1" value={est.altura} onChange={set('altura')}/></ComUnidade>
               </div>
               {sub > 0 && (
                 <div className="fg">
-                  <label>Profundidade do subsolo (m) <Obrigatorio id={`${est.id}.profundidadeSubsolo`}/><InfoTip text="medida entre o piso de descarga da edificação ao piso do subsolo"/></label>
+                  <label>Profundidade do subsolo <Obrigatorio id={`${est.id}.profundidadeSubsolo`}/><InfoTip text="medida entre o piso de descarga da edificação ao piso do subsolo"/></label>
                   <ComUnidade unidade="m"><InputNumero step="0.1" min="0" value={est.profundidadeSubsolo ?? ''} onChange={handleProfundidade}/></ComUnidade>
                 </div>
               )}
               {nPav > 1 && (
                 <div className="fg">
-                  <label>Altura piso a piso (m) <Obrigatorio id={`${est.id}.alturaEdificacao`}/><InfoTip text="medida entre o nível do piso de descarga ao piso do último pavimento"/></label>
+                  <label>Altura piso a piso <Obrigatorio id={`${est.id}.alturaEdificacao`}/><InfoTip text="medida entre o nível do piso de descarga ao piso do último pavimento"/></label>
                   <ComUnidade unidade="m"><InputNumero step="0.1" min="0" value={est.alturaEdificacao ?? ''} onChange={handleAlturaEdificacao}/></ComUnidade>
                 </div>
               )}
@@ -453,11 +453,11 @@ export default function Step2({ step, totalSteps }) {
           return (
             <div className={`grid grid-cols-1 gap-3 ${colunas}`}>
               {!semTerreno && (
-                <div className="fg"><label className="min-h-[26px] items-center">Area do terreno (m2) <Obrigatorio id="areaTerreno"/></label><InputNumero unidade="m²" value={state.areaTerreno} onChange={set('areaTerreno')}/></div>
+                <div className="fg"><label className="min-h-[26px] items-center">Area do terreno <Obrigatorio id="areaTerreno"/></label><InputNumero unidade="m²" value={state.areaTerreno} onChange={set('areaTerreno')}/></div>
               )}
               <div className="fg">
                 <label className="flex items-center gap-3 whitespace-nowrap !flex-nowrap min-h-[26px]">
-                  <span>Area construida total (m2) <Obrigatorio id="areaConstruidaTotal"/></span>
+                  <span>Area construida total <Obrigatorio id="areaConstruidaTotal"/></span>
                   <span className="ml-auto flex items-center gap-1.5 shrink-0">
                     <span className="text-[10px] text-ink-faint normal-case font-normal whitespace-nowrap">Somar das estruturas</span>
                     <SwitchToggle checked={areaAuto} onChange={setAreaAuto}/>
@@ -473,7 +473,7 @@ export default function Step2({ step, totalSteps }) {
                 />
               </div>
               {comComplementar && (
-                <div className="fg"><label className="min-h-[26px] items-center">Area complementar (m2) <Obrigatorio id="areaComplementar"/></label><InputNumero unidade="m²" value={state.areaComplementar} onChange={set('areaComplementar')} placeholder="Area de risco nao habitavel"/></div>
+                <div className="fg"><label className="min-h-[26px] items-center">Area complementar <Obrigatorio id="areaComplementar"/></label><InputNumero unidade="m²" value={state.areaComplementar} onChange={set('areaComplementar')} placeholder="Area de risco nao habitavel"/></div>
               )}
             </div>
           )

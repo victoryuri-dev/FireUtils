@@ -316,7 +316,7 @@ function AcessRow({ pav, acess, index, usadas, classificacao }) {
           </select>
         </div>
         <div className="fg">
-          <label>Área (m²) <Obrigatorio id={`${pav.id}.acess.${index}.area`}/><InfoTip text={AREA_OCUPACAO_TIP}/></label>
+          <label>Área <Obrigatorio id={`${pav.id}.acess.${index}.area`}/><InfoTip text={AREA_OCUPACAO_TIP}/></label>
           <InputNumero unidade="m²" value={acess.area} onChange={e => setArea(e.target.value)} placeholder="0"/>
         </div>
       </div>
@@ -427,7 +427,7 @@ function PavModal({ pav, onClose }) {
                 </select>
               </div>
               <div className="fg">
-                <label>Área (m²) <Obrigatorio id={`${pav.id}.area`}/><InfoTip text={AREA_OCUPACAO_TIP}/></label>
+                <label>Área <Obrigatorio id={`${pav.id}.area`}/><InfoTip text={AREA_OCUPACAO_TIP}/></label>
                 <InputNumero unidade="m²" value={pav.area} onChange={e => setArea(e.target.value)} placeholder="0"/>
               </div>
             </div>

@@ -78,7 +78,7 @@ export default function GerenciamentoRiscoPage() {
             </select>
           </div>
           <div className="fg">
-            <label>Distância do Corpo de Bombeiros (km)</label>
+            <label>Distância do Corpo de Bombeiros</label>
             <InputNumero unidade="km" value={pe.distanciaCBM} onChange={e => set({ distanciaCBM: e.target.value })}/>
           </div>
         </div>

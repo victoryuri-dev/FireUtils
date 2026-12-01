@@ -323,7 +323,7 @@ function ExtintorForm({ ext, tiposPortatil, tiposSobreRodas, onSave, onCancel })
             onChange={e => setForm(f => ({ ...f, capacidade: e.target.value }))} onKeyDown={e => e.key === 'Enter' && salvar()}/>
         </div>
         <div>
-          <Label>Carga (kg)</Label>
+          <Label>Carga</Label>
           <InputNumero unidade="kg" className={inputClass} min="0" step="0.1" placeholder="ex.: 6" value={form.carga}
             onChange={e => setForm(f => ({ ...f, carga: e.target.value }))} onKeyDown={e => e.key === 'Enter' && salvar()}/>
         </div>

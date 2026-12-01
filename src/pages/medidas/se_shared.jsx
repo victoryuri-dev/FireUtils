@@ -116,7 +116,7 @@ export function AmbienteForm({ initial, onSave, onCancel, seNorma, ocupacoes, la
       arquibancada: arquibancadaOn, arquibancadaComprimento: arquibancadaOn ? (parseFloat(form.arquibancadaComprimento)||0) : 0 })
   }
 
-  const inputLabel = isArea ? 'Área (m²)' : isFixo ? 'Assentos' : isVagas ? 'Vagas de carro' : 'População estimada (pessoas)'
+  const inputLabel = isArea ? 'Área' : isFixo ? 'Assentos' : isVagas ? 'Vagas de carro' : 'População estimada'
   const pop = popCalc()
   const nUP = larguras ? calcPT(pop, taxa?.PT ?? 100, larguras).n : null
 
@@ -165,7 +165,7 @@ export function AmbienteForm({ initial, onSave, onCancel, seNorma, ocupacoes, la
             <div className={`${inputClass} bg-surface text-ink-faint flex items-center`}>{ARQUIBANCADA_TAXA.obs}</div>
           </div>
           <div>
-            <Label>Comprimento de banco (m) <Obrigatorio/></Label>
+            <Label>Comprimento de banco <Obrigatorio/></Label>
             <InputNumero unidade="m" className={inputClass} min="0" placeholder="ex.: 40" value={form.arquibancadaComprimento}
               onChange={e => setForm(f=>({...f,arquibancadaComprimento:e.target.value}))} onKeyDown={e=>e.key==='Enter'&&handleSave()}/>
           </div>

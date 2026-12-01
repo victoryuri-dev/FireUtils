@@ -128,7 +128,7 @@ function ClassificacaoEdificacao({ est }) {
             </select>
           </div>
           <div className="fg">
-            <label>Área (m²) {REQ}<InfoTip text={AREA_TIP}/></label>
+            <label>Área {REQ}<InfoTip text={AREA_TIP}/></label>
             <InputNumero unidade="m²" min="0" value={est.areaTotal} onChange={e => setArea(e.target.value)} placeholder="0"/>
           </div>
         </div>
@@ -147,7 +147,7 @@ function ClassificacaoEdificacao({ est }) {
               <>
                 <div className="text-[12px] text-ink-faint self-center">Esta divisão não tem CNAE na norma — informe a carga de incêndio por levantamento.</div>
                 <div className="fg">
-                  <label>Carga de incêndio (MJ/m²) {REQ}</label>
+                  <label>Carga de incêndio {REQ}</label>
                   <InputNumero unidade="MJ/m²" min="0" placeholder="0" value={st?.valorManual ?? ''}
                     onChange={e => setCarga(divisao, { metodo: 'levantamento', valorManual: e.target.value })}/>
                 </div>
@@ -302,7 +302,7 @@ export default function HidrantesRapidoPage() {
 
             <div className="max-w-[240px]">
               <div className="fg">
-                <label>Volume da RTI (m³) <span className="req shrink-0" title="Campo obrigatório" aria-label="obrigatório"> *</span></label>
+                <label>Volume da RTI <span className="req shrink-0" title="Campo obrigatório" aria-label="obrigatório"> *</span></label>
                 <InputNumero unidade="m³" min="0" step="any" value={h.rti ?? ''} placeholder="0"
                   onChange={e => setH({ rti: e.target.value })}/>
               </div>

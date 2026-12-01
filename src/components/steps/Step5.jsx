@@ -71,7 +71,7 @@ export function CargaCampos({ est, code, divMap, cargaDaEst, dispatch, cnaesDiv 
         </select>
       </div>
       <div className="fg">
-        <label>Carga de incêndio (MJ/m²) {porLevantamento && <Obrigatorio id={`${est.id}.carga.${code}`}/>}</label>
+        <label>Carga de incêndio {porLevantamento && <Obrigatorio id={`${est.id}.carga.${code}`}/>}</label>
         {porLevantamento ? (
           <InputNumero unidade="MJ/m²" value={st.valorManual} placeholder="0" aria-label={`Carga de incêndio de ${code}`}
             onChange={e => dispatch({ type:'SET_CARGA', estruturaId: est.id, code, changes:{ valorManual: e.target.value } })}/>
