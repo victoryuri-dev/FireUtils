@@ -1,7 +1,7 @@
 import Obrigatorio from '../ui/Obrigatorio'
 import InlineEditableNome from '../ui/InlineEditableNome'
 import { campoOculto } from '../../estados/fluxos'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useProjeto } from '../../context/ProjetoContext'
 import { getEstadosDisponiveis } from '../../data/normas/index'
@@ -42,26 +42,16 @@ function EstruturaModal({ est, index, dispatch, onClose }) {
   const somaPavs = Math.round(pavsEst.reduce((t, p) => t + (parseFloat(p.area) || 0), 0) * 100) / 100
   const set = f => e => dispatch({ type:'SET_ESTRUTURA_FIELD', id: est.id, field: f, value: e.target.value })
 
-  // A área construída total da estrutura sai da soma das áreas dos pavimentos
-  // (sem digitar duas vezes). O switch "Somar dos pavimentos" liga por padrão
-  // quando o total ainda está vazio ou já bate com a soma; desligado, o total
-  // é digitado à mão (ex.: só se conhece o total). Com um único pavimento o
-  // total e a área do pavimento são o mesmo número.
-  const unicoPav = pavsEst.length === 1
-  const [areaAuto, setAreaAuto] = useState(() => {
-    const total = parseFloat(est.areaTotal) || 0
-    return !total || (somaPavs > 0 && Math.abs(total - somaPavs) < 0.005)
-  })
-  const somar = areaAuto && !unicoPav
+  // A área construída total da estrutura é SEMPRE a soma das áreas dos
+  // pavimentos (linha "Total" da lista) — sem campo próprio pra digitar. Sem
+  // nenhuma área informada ainda, mantém o total que o projeto já tinha.
+  const totalExibido = somaPavs > 0 ? somaPavs : (parseFloat(est.areaTotal) || 0)
+  const prevSoma = useRef(null)
   useEffect(() => {
-    if (somar && somaPavs > 0 && est.areaTotal !== String(somaPavs)) {
-      dispatch({ type:'SET_ESTRUTURA_FIELD', id: est.id, field:'areaTotal', value: String(somaPavs) })
-    }
-  }, [somar, somaPavs])
-  const setAreaTotal = e => {
-    set('areaTotal')(e)
-    if (unicoPav) dispatch({ type:'UPDATE_PAV', id: pavsEst[0].id, changes:{ area: e.target.value } })
-  }
+    const alvo = somaPavs > 0 ? String(somaPavs) : (prevSoma.current > 0 ? '' : null)
+    prevSoma.current = somaPavs
+    if (alvo !== null && est.areaTotal !== alvo) dispatch({ type:'SET_ESTRUTURA_FIELD', id: est.id, field:'areaTotal', value: alvo })
+  }, [somaPavs])
 
   const nPav   = parseInt(est.nPavimentos) || 1
   const sub    = parseInt(est.nSubsolos)   || 0
@@ -143,8 +133,8 @@ function EstruturaModal({ est, index, dispatch, onClose }) {
               <div className="fg"><label>No de subsolos</label><InputNumero min="0" value={est.nSubsolos} onChange={handleNSub}/></div>
             </div>
 
-            {!unicoPav && pavsEst.length > 0 && (
-              <div className="border border-solid border-border rounded-md divide-y divide-solid divide-border mb-3">
+            {pavsEst.length > 0 && (
+              <div className="border border-solid border-border rounded-md divide-y divide-solid divide-border">
                 {pavsEst.map(p => (
                   <div key={p.id} className="grid grid-cols-[minmax(0,1fr)_190px] items-center gap-3 py-2 px-3">
                     <span className="flex items-center gap-2 text-[13px] text-ink-muted min-w-0 truncate"><Icon name="stair" size={13} className="text-ink-faint shrink-0"/>{p.label}</span>
@@ -153,23 +143,12 @@ function EstruturaModal({ est, index, dispatch, onClose }) {
                     </div>
                   </div>
                 ))}
+                <div className="grid grid-cols-[minmax(0,1fr)_190px] items-center gap-3 py-2.5 px-3 bg-surface-2 rounded-b-md">
+                  <span className="flex items-center gap-1.5 text-[13px] font-semibold text-ink">Área construída total (m²) <Obrigatorio id={`${est.id}.areaTotal`}/></span>
+                  <span className="text-right text-[14px] font-bold text-ink tabular-nums pr-3" title="Soma das áreas dos pavimentos">{totalExibido > 0 ? fmtUn(totalExibido, 'm²') : '—'}</span>
+                </div>
               </div>
             )}
-
-            <div className="fg">
-              <label className="flex items-center gap-3 !flex-nowrap whitespace-nowrap">
-                <span>Area construida total (m2) <Obrigatorio id={`${est.id}.areaTotal`}/></span>
-                {!unicoPav && (
-                  <span className="ml-auto flex items-center gap-1.5 shrink-0">
-                    <span className="text-[10px] text-ink-faint normal-case font-normal whitespace-nowrap">Somar dos pavimentos</span>
-                    <SwitchToggle checked={areaAuto} onChange={setAreaAuto}/>
-                  </span>
-                )}
-              </label>
-              <InputNumero value={est.areaTotal} onChange={setAreaTotal} readOnly={somar && somaPavs > 0}
-                className={somar && somaPavs > 0 ? 'opacity-70 cursor-not-allowed' : ''}
-                title={somar && somaPavs > 0 ? 'Soma das áreas dos pavimentos — desligue o switch para digitar manualmente' : undefined}/>
-            </div>
           </div>
 
           {/* Alturas */}
