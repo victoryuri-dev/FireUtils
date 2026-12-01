@@ -364,9 +364,6 @@ function NormaNaoCadastrada({ uf, sistemas }) {
 
 function MedidaRoute() {
   const { sistKey } = useParams()
-  const { dispatch } = useProjeto()
-  // Abrir a página conta como revisar a medida (ver utils/statusMedida.js).
-  useEffect(() => { dispatch({ type: 'SET_MEDIDA_REVISADA', key: sistKey }) }, [sistKey])
   return <ComPrevia sistKey={sistKey}><PaginaDaMedida sistKey={sistKey}/></ComPrevia>
 }
 

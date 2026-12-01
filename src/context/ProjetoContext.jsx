@@ -455,7 +455,6 @@ const INITIAL_STATE = {
   cnaePrincipal: '', cnaePrincipalDesc: '',
   // Memorial: tabela de medidas com uma coluna por estrutura ('estruturas') ou uma tabela geral ('geral').
   medidasTabelaModo: 'estruturas',
-  medidasRevisadas: {},
   // Anexo B (Etapa 4): divisões que o RT tirou da classificação e CNAE principal escolhido ('' = automático).
   anexoBClassificacao: { divisoesOcultas: [], cnaePrincipal: '', cnaeAvulso: { cnae: '', desc: '' } },
   rtNome: '', rtCpf: '', rtConselhoTipo: '', rtConselho: '', rtEspecialidade: 'Engenharia Civil',
@@ -751,10 +750,6 @@ export function reducer(state, action) {
     // o wizard e o modelo de documento (memorial em texto do MA x formulário
     // do CBMPB) dependem dele, e trocar no meio do projeto deixaria dados de
     // uma norma avaliados pela outra.
-    // Medida de segurança já aberta pelo responsável (menu lateral: só vira
-    // "concluída" depois de revisada). Idempotente.
-    case 'SET_MEDIDA_REVISADA':
-      return state.medidasRevisadas?.[action.key] ? state : { ...state, medidasRevisadas: { ...(state.medidasRevisadas || {}), [action.key]: true } }
     case 'SET_FIELD':
       if (action.field === 'uf') return state
       return { ...state, [action.field]: action.value }

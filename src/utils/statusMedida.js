@@ -6,11 +6,10 @@
 //  - o "Marcar como concluída" por estrutura (estrutura.concluidas[medida]),
 //    nas medidas em que a página oferece esse botão.
 //
-// Sem escolha explícita, a medida sem pendências vale como concluída depois
-// que o responsável abriu a página (state.medidasRevisadas[medida]): medidas
-// só de múltipla escolha (nenhum campo obrigatório) nunca sairiam do amarelo,
-// e as já preenchidas por padrão precisam ao menos ser vistas. "Reabrir" na
-// página (escolha === false) volta a medida para "em andamento".
+// O menu NUNCA fica verde antes da página: nas medidas com botão de concluir,
+// só quando toda estrutura exigida foi marcada como concluída lá (ou veio
+// concluída dos dados sincronizados do Revit) e não há pendências — o mesmo
+// critério do selo de cada estrutura na própria medida.
 
 // Medidas com tela própria — as demais (SPDA, central de gás etc.) não têm o
 // que concluir e ficam sem indicador.
@@ -51,7 +50,7 @@ export function statusMedida(key, { state, porEstrutura, pendencias }) {
     // Só a medida exigida pela norma tem botão de concluir na página.
     if (chave && pe.sistemas[key].obrigatorio) {
       const escolha = est.concluidas?.[chave]
-      return escolha === undefined ? (concluidaAuto(key, est, state, semPendencias) || !!state.medidasRevisadas?.[key]) : escolha === true
+      return escolha === undefined ? concluidaAuto(key, est, state, semPendencias) : escolha === true
     }
     if (key === 'hidrantes') return !!state.hidrantes?.dimensionamento
     return true
