@@ -366,7 +366,7 @@ export default function Step2({ step, totalSteps }) {
                 />
               </div>
               {comComplementar && (
-                <div className="fg"><label className="min-h-[26px] items-center">Area complementar (m2) <Obrigatorio id="areaComplementar"/></label><CampoArea value={state.areaComplementar} onChange={v => set('areaComplementar')({ target: { value: v } })} placeholder="000.000.000,00"/></div>
+                <div className="fg"><label className="min-h-[26px] items-center">Area complementar (m2) <Obrigatorio id="areaComplementar"/></label><CampoArea value={state.areaComplementar} onChange={v => set('areaComplementar')({ target: { value: v } })} placeholder="Area de risco nao habitavel"/></div>
               )}
             </div>
           )
