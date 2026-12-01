@@ -151,7 +151,9 @@ function EstruturaModal({ est, index, dispatch, onClose }) {
               <div className="border border-solid border-border rounded-md divide-y divide-solid divide-border">
                 {pavsEst.map(p => (
                   <div key={p.id} className="grid grid-cols-[minmax(0,1fr)_190px] items-center gap-3 py-2 px-3">
-                    <span className="flex items-center gap-2 text-[13px] text-ink-muted min-w-0 truncate"><Icon name="stair" size={13} className="text-ink-faint shrink-0"/>{p.label}</span>
+                    <span className="flex items-center gap-2 min-w-0"><Icon name="stair" size={13} className="text-ink-faint shrink-0"/>
+                      <InlineEditableNome value={p.label} onCommit={label => dispatch({ type:'UPDATE_PAV', id: p.id, changes:{ label } })} textClassName="text-[13px] text-ink-muted truncate"/>
+                    </span>
                     <div className="fg [&_input]:text-right [&_input]:h-9">
                       <InputNumero value={p.area} onChange={e => dispatch({ type:'UPDATE_PAV', id: p.id, changes:{ area: e.target.value } })} aria-label={`Área do ${p.label} (m²)`}/>
                     </div>
