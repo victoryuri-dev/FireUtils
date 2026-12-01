@@ -4,6 +4,7 @@ import { useProjeto } from '../../context/ProjetoContext'
 import { useCnpjLookup } from '../../hooks/useCnpjLookup'
 import { getEstadosDisponiveis } from '../../data/normas/index'
 import Icon from '../ui/Icon'
+import InfoTip from '../ui/InfoTip'
 import FormSection from '../ui/FormSection'
 import { campoOculto } from '../../estados/fluxos'
 
@@ -71,8 +72,7 @@ export default function Step1({ step, totalSteps }) {
     <div className={S.section}>
       <div className={S.header}>
         <div className={S.stepLbl}>Etapa {step} de {totalSteps}</div>
-        <h2 className={S.title}>Identificacao do projeto</h2>
-        <p className={S.desc}>Comece pelo CNPJ da empresa para pre-preencher os dados — depois confirme o endereco da obra e os demais responsaveis.</p>
+        <h2 className={`${S.title} flex items-center gap-2`}>Identificacao do projeto <InfoTip side="bottom" align="start" text="Comece pelo CNPJ da empresa para pre-preencher os dados — depois confirme o endereco da obra e os demais responsaveis."/></h2>
       </div>
 
       <div className="fg mb-6">

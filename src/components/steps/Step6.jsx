@@ -2,6 +2,7 @@ import Obrigatorio from '../ui/Obrigatorio'
 import { useProjeto } from '../../context/ProjetoContext'
 import { useMedidasObrigatorias } from '../../hooks/useMedidasObrigatorias'
 import Icon from '../ui/Icon'
+import InfoTip from '../ui/InfoTip'
 import EstruturaSection from '../ui/EstruturaSection'
 import EstruturaHeaderInfo from '../ui/EstruturaHeaderInfo'
 import { SISTEMA_ICON } from '../../data/sistemasIcons'
@@ -252,8 +253,7 @@ export default function Step6({ step, totalSteps }) {
     <div className="max-w-[980px] mx-auto pt-8 px-10 pb-20">
       <div className="mb-[26px]">
         <div className="text-[11px] text-red uppercase tracking-[.08em] font-semibold mb-[5px]">Etapa {step} de {totalSteps}</div>
-        <h2 className="text-[22px] font-semibold text-ink mb-[5px]">Medidas de Seguranca contra Incendio</h2>
-        <p className="text-[13px] text-ink-faint leading-[1.6]">Sistemas e riscos especiais identificados por estrutura, com base na area construida, altura e ocupacao de cada uma. Obrigatorios podem ser desativados manualmente, mas continuam sinalizados em vermelho.</p>
+        <h2 className="text-[22px] font-semibold text-ink mb-[5px] flex items-center gap-2">Medidas de Seguranca contra Incendio <InfoTip side="bottom" align="start" text="Sistemas e riscos especiais identificados por estrutura, com base na area construida, altura e ocupacao de cada uma. Obrigatorios podem ser desativados manualmente, mas continuam sinalizados em vermelho."/></h2>
       </div>
 
       {/* Legenda: o estado esta na cor do simbolo de cada medida */}

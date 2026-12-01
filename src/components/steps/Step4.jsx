@@ -647,8 +647,7 @@ export default function Step4({ step, totalSteps }) {
     <div className="max-w-[980px] mx-auto pt-8 px-10 pb-20">
       <div className="mb-[26px]">
         <div className="text-[11px] text-red uppercase tracking-[.08em] font-semibold mb-[5px]">Etapa {step} de {totalSteps}</div>
-        <h2 className="text-[22px] font-semibold text-ink mb-[5px]">Classificacao e carga de incendio</h2>
-        <p className="text-[13px] text-ink-faint leading-[1.6]">Clique em um pavimento para classificar suas ocupacoes (principal e secundarias), escolher o CNAE e definir a carga de incendio da divisao.</p>
+        <h2 className="text-[22px] font-semibold text-ink mb-[5px] flex items-center gap-2">Classificacao e carga de incendio <InfoTip side="bottom" align="start" text="Clique em um pavimento para classificar suas ocupacoes (principal e secundarias), escolher o CNAE e definir a carga de incendio da divisao."/></h2>
       </div>
 
       {state.pavimentos.length === 0
@@ -662,7 +661,7 @@ export default function Step4({ step, totalSteps }) {
             const maxQ = (dadosEst?.keys || []).reduce((m, c) => Math.max(m, cargaDe(c) || 0), 0)
             const tomPadrao = maxQ > 0 ? (maxQ <= 300 ? 'green' : maxQ <= 1200 ? 'amber' : 'red') : 'neutral'
             return (
-              <EstruturaSection key={est.id} titulo={est.nome} extraSoFechado extra={<EstruturaHeaderInfo estrutura={est} mostrar={['area', 'risco', 'ocupacao']}/> }>
+              <EstruturaSection key={est.id} titulo={est.nome} extraSoFechado extraFixo={<EstruturaHeaderInfo estrutura={est} mostrar={['area']}/>} extra={<EstruturaHeaderInfo estrutura={est} mostrar={['risco', 'ocupacao']}/>}>
                 <div>
                   {pavsEst.map(pav => (
                     <PavCard key={pav.id} pav={pav} classificacao={classificacaoEst} onOpen={() => setOpenId(pav.id)}

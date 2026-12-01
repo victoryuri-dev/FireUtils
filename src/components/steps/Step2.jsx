@@ -263,8 +263,7 @@ export default function Step2({ step, totalSteps }) {
     <div className={S.section}>
       <div className={S.header}>
         <div className={S.stepLbl}>Etapa {step} de {totalSteps}</div>
-        <h2 className={S.title}>Edificacao</h2>
-        <p className={S.desc}>Situacao da edificacao e as estruturas (torres/blocos) que a compoem. Clique em uma estrutura para editar suas dimensoes e sistema construtivo — o numero de pavimentos de cada uma gera automaticamente os cards de classificacao na etapa 4.</p>
+        <h2 className={`${S.title} flex items-center gap-2`}>Edificacao <InfoTip side="bottom" align="start" text="Situacao da edificacao e as estruturas (torres/blocos) que a compoem. Clique em uma estrutura para editar suas dimensoes e sistema construtivo — o numero de pavimentos de cada uma gera automaticamente os cards de classificacao na etapa 4."/></h2>
       </div>
 
       {/* Projeto "apenas dimensionamento" pula Identificacao (Step1) — nome

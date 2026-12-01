@@ -4,6 +4,7 @@ import { useProjeto } from '../../context/ProjetoContext'
 import { usePerfil, temDadosRT } from '../../hooks/usePerfil'
 import FormSection from '../ui/FormSection'
 import Icon from '../ui/Icon'
+import InfoTip from '../ui/InfoTip'
 import SwitchToggle from '../ui/SwitchToggle'
 import CampoConselho from '../ui/CampoConselho'
 import { artObrigatoria, usaArtNoProjeto } from '../../estados/fluxos'
@@ -49,7 +50,7 @@ export default function Step3({ step, totalSteps }) {
   const usaArt = usaArtNoProjeto(state)
   return (
     <div className={S.section}>
-      <div className={S.header}><div className={S.stepLbl}>Etapa {step} de {totalSteps}</div><h2 className={S.title}>Responsavel tecnico</h2><p className={S.desc}>Dados do engenheiro ou arquiteto responsavel pelo PPCI e informacoes da ART.</p></div>
+      <div className={S.header}><div className={S.stepLbl}>Etapa {step} de {totalSteps}</div><h2 className={`${S.title} flex items-center gap-2`}>Responsavel tecnico <InfoTip side="bottom" align="start" text="Dados do engenheiro ou arquiteto responsavel pelo PPCI e informacoes da ART."/></h2></div>
 
       {preenchidoDoPerfil && (
         <div className="ibox blue">
