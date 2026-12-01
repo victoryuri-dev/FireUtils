@@ -57,7 +57,7 @@ export default function InputNumero({ value, onChange, min, max, step, className
 
   const campo = (
     <input ref={ref} type="text" inputMode={inputMode || (decimais ? 'decimal' : 'numeric')} autoComplete="off"
-      className={className} value={texto} onChange={aoDigitar}
+      className={unidade ? `${className || ''} text-right` : className} value={texto} onChange={aoDigitar}
       style={unidade ? { ...style, paddingRight: `${Math.max(2.4, 1.1 + unidade.length * 0.55)}rem` } : style} {...resto}/>
   )
   if (!unidade) return campo

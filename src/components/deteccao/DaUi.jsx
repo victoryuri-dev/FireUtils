@@ -71,7 +71,7 @@ export function CampoNum({ rotulo, dica, valor, onChange, onBlur, unidade, place
     <div className={className}>
       {rotulo && <Rotulo dica={dica}>{rotulo}</Rotulo>}
       <div className="relative">
-        <InputNumero step={step} min={min} max={max} className={`${inputBase} ${unidade ? 'pr-11' : ''}`}
+        <InputNumero step={step} min={min} max={max} className={`${inputBase} ${unidade ? 'pr-11 text-right' : ''}`}
           value={valor ?? ''} placeholder={placeholder} onChange={e => onChange(e.target.value)} onBlur={onBlur}/>
         {unidade && <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-ink-faint">{unidade}</span>}
       </div>

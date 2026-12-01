@@ -300,7 +300,7 @@ function NumeroMaximo({ label, value, onChange, maximo, sufixo = 'm' }) {
     <div className="fg">
       <label>{label} (máximo {fmtNum(maximo, 2)} {sufixo})</label>
       <div className="relative">
-        <InputNumero step="0.1" min="0" max={maximo} value={exibido} onChange={e => onChange(e.target.value)} onBlur={aoSair} className="pr-8"/>
+        <InputNumero step="0.1" min="0" max={maximo} value={exibido} onChange={e => onChange(e.target.value)} onBlur={aoSair} className="pr-8 text-right"/>
         <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-ink-faint">{sufixo}</span>
       </div>
     </div>
@@ -462,7 +462,7 @@ function NumeroLimitado({ label, value, onChange, padrao, minimo, sufixo = 'm' }
     <div className="fg">
       <label>{label}</label>
       <div className="relative">
-        <InputNumero step="0.01" min={minimo ?? 0} value={exibido} onChange={e => onChange(e.target.value)} onBlur={aoSair} className={sufixo ? 'pr-8' : ''}/>
+        <InputNumero step="0.01" min={minimo ?? 0} value={exibido} onChange={e => onChange(e.target.value)} onBlur={aoSair} className={sufixo ? 'pr-8 text-right' : ''}/>
         {sufixo && <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-ink-faint">{sufixo}</span>}
       </div>
     </div>
@@ -640,7 +640,7 @@ export function CamposIsolamentoPB() {
     <div className="fg">
       <label>{label}</label>
       <div className="relative">
-        <InputNumero min="0" step="0.01" value={ed(n)[key] ?? ''} onChange={e => setEd(n, { [key]: e.target.value })} className="pr-8"/>
+        <InputNumero min="0" step="0.01" value={ed(n)[key] ?? ''} onChange={e => setEd(n, { [key]: e.target.value })} className="pr-8 text-right"/>
         <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-ink-faint">{sufixo}</span>
       </div>
     </div>
@@ -682,7 +682,7 @@ export function CamposIsolamentoPB() {
                 <div className="fg">
                   <label>Coeficiente de segurança (β)</label>
                   <div className="relative">
-                    <InputNumero min="0" step="0.1" value={ed(n).beta ?? '1.5'} onChange={e => setEd(n, { beta: e.target.value })} className="pr-8"/>
+                    <InputNumero min="0" step="0.1" value={ed(n).beta ?? '1.5'} onChange={e => setEd(n, { beta: e.target.value })} className="pr-8 text-right"/>
                     <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-ink-faint">m</span>
                   </div>
                 </div>

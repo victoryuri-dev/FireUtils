@@ -81,7 +81,7 @@ function CampoNumero({ rotulo, valor, onChange, onBlur, unidade, step = '0.1', m
   return (
     <Field label={rotulo}>
       <div className="relative">
-        <InputNumero step={step} min={min} max={max} className={inputClass + ' pr-12'}
+        <InputNumero step={step} min={min} max={max} className={inputClass + ' pr-12 text-right'}
           value={valor} onChange={e => onChange(e.target.value)} onBlur={onBlur}/>
         <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-ink-faint">{unidade}</span>
       </div>

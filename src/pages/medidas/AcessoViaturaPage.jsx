@@ -51,7 +51,7 @@ function NumberInput({ value, onChange, suffix, min = 0, defaultValue, limitMin,
       <InputNumero step="0.01" min={min} value={display}
         onChange={e => onChange(e.target.value)}
         onBlur={handleBlur}
-        className={(isEmpty ? inputWarnClass : inputClass) + (suffix ? ' pr-8' : '')}/>
+        className={(isEmpty ? inputWarnClass : inputClass) + (suffix ? ' pr-8 text-right' : '')}/>
       {suffix && <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-ink-faint">{suffix}</span>}
     </div>
   )

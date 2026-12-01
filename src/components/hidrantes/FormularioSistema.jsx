@@ -194,7 +194,7 @@ export default function FormularioSistema() {
           <div className="mt-3">
             <Field label={<>Volume total do reservatório (incêndio + outros usos) <Obrigatorio id="hidrantes.reservatorioVolumeTotal"/></>} hint="a reserva efetiva de incêndio deve ficar sempre garantida dentro desse total">
               <div className="relative">
-                <InputNumero step="0.5" min={0} className={inputClass + ' pr-10'}
+                <InputNumero step="0.5" min={0} className={inputClass + ' pr-10 text-right'}
                   value={h.reservatorioVolumeTotal} onChange={e => set({ reservatorioVolumeTotal: e.target.value })}/>
                 <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-ink-faint">m³</span>
               </div>
