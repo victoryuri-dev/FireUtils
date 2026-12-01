@@ -218,14 +218,12 @@ function EstruturaModal({ est, index, dispatch, onClose }) {
                           <ComUnidade unidade="m²"><InputNumero value={m.area} onChange={e => alterarMezanino(m.id, { area: e.target.value })} aria-label={`Área de ${m.nome} (m²)`}/></ComUnidade>
                         </div>
                       </div>
-                      {sit.excede != null && (
-                        <div className={`flex items-center justify-between gap-3 text-[11px] mt-1.5 pl-[21px] ${sit.excede ? 'text-amber' : 'text-green'}`}>
-                          <span>{sit.excede ? `Passa de ${fmtUn(sit.limite, 'm²')}: conta como pavimento.` : `Até ${fmtUn(sit.limite, 'm²')}: não conta como pavimento.`}</span>
-                          {sit.excede && (
-                            <button type="button" className="btn-ghost text-[11px] py-1 px-2.5 shrink-0" onClick={() => incluirMezaninoComoPavimento(m)}>
-                              <Icon name="plus" size={11}/> Incluir como pavimento
-                            </button>
-                          )}
+                      {sit.excede && (
+                        <div className="flex items-center justify-between gap-3 text-[11px] mt-1.5 pl-[21px] text-amber">
+                          <span>{sit.motivo === 'fracao' ? 'Excede 1/3 do pavimento situado.' : `Excede o máximo de ${MEZANINO.areaMaxM2} m².`}</span>
+                          <button type="button" className="btn-ghost text-[11px] py-1 px-2.5 shrink-0" onClick={() => incluirMezaninoComoPavimento(m)}>
+                            <Icon name="plus" size={11}/> Incluir como pavimento
+                          </button>
                         </div>
                       )}
                     </div>

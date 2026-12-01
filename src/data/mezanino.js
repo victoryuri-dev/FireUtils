@@ -14,5 +14,7 @@ export function situacaoMezanino(mez, pavimentos) {
   const areaHosp = num(hospedeiro?.area)
   const area = num(mez?.area)
   const limite = areaHosp > 0 ? Math.min(areaHosp * MEZANINO.fracao, MEZANINO.areaMaxM2) : null
-  return { hospedeiro, area, limite, excede: area > 0 && limite != null ? area > limite : null }
+  // `motivo`: 'fracao' (passa de 1/3 do pavimento onde se situa) ou 'maximo' (passa dos 250 m²).
+  const motivo = area > 0 && limite != null && area > limite ? (area > areaHosp * MEZANINO.fracao ? 'fracao' : 'maximo') : null
+  return { hospedeiro, area, limite, excede: area > 0 && limite != null ? area > limite : null, motivo }
 }
