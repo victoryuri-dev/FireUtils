@@ -471,8 +471,8 @@ function OcupacaoLinha({ papel, texto, divisao, carga, tomPadrao }) {
     <div className="py-1 px-1 grid grid-cols-[112px_minmax(0,1fr)_auto_auto] items-center gap-3 max-[760px]:grid-cols-[112px_minmax(0,1fr)_auto]">
       <span className="text-center text-[13px] font-bold text-ink rounded-full px-3 py-1.5 bg-surface-2">{papel === 'principal' ? 'Principal' : 'Secundária'}</span>
       <div className="min-w-0 truncate text-[13px] text-ink-muted" title={texto}>{texto}</div>
-      <Chip tone={tom}>{divisao}</Chip>
-      <Chip tone={tom}>{carga ? fmtNum(carga, 0) : '—'} MJ/m²</Chip>
+      <Chip tone={tom} icon="newbld">{divisao}</Chip>
+      <Chip tone={tom} icon="flame">{carga ? fmtNum(carga, 0) : '—'} MJ/m²</Chip>
     </div>
   )
 }
@@ -662,7 +662,7 @@ export default function Step4({ step, totalSteps }) {
             const maxQ = (dadosEst?.keys || []).reduce((m, c) => Math.max(m, cargaDe(c) || 0), 0)
             const tomPadrao = maxQ > 0 ? (maxQ <= 300 ? 'green' : maxQ <= 1200 ? 'amber' : 'red') : 'neutral'
             return (
-              <EstruturaSection key={est.id} titulo={est.nome} extra={<EstruturaHeaderInfo estrutura={est} mostrar={['area', 'risco', 'ocupacao']}/> }>
+              <EstruturaSection key={est.id} titulo={est.nome} extraSoFechado extra={<EstruturaHeaderInfo estrutura={est} mostrar={['area', 'risco', 'ocupacao']}/> }>
                 <div>
                   {pavsEst.map(pav => (
                     <PavCard key={pav.id} pav={pav} classificacao={classificacaoEst} onOpen={() => setOpenId(pav.id)}

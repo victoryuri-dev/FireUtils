@@ -91,7 +91,7 @@ function BarraConclusao({ concluida, automatica, definir, pendencias = [] }) {
 // `pendenciasExtras` ([{ rotulo }]): pendências que só a própria tela sabe
 // calcular (ex.: Compartimentação) e que, somadas às da auditoria, também
 // travam o "Marcar como concluída".
-export default function EstruturaSection({ titulo, extra, status: statusBase, conclusao, pendenciasExtras = [], defaultOpen = true, children }) {
+export default function EstruturaSection({ titulo, extra, status: statusBase, conclusao, pendenciasExtras = [], defaultOpen = true, extraSoFechado = false, children }) {
   const { search } = useLocation()
   const [open, setOpen] = useState(defaultOpen || new URLSearchParams(search).has('audit'))
   const c = useConclusao(conclusao, statusBase)
@@ -116,7 +116,7 @@ export default function EstruturaSection({ titulo, extra, status: statusBase, co
         <h3 className="text-sm font-bold text-ink m-0 min-w-0 max-w-[40%] shrink-0 truncate">{titulo}</h3>
         {status && <StatusPill status={status}/>}
         <div className="flex-1"/>
-        <div className="min-w-0">{extra}</div>
+        {!(extraSoFechado && open) && <div className="min-w-0">{extra}</div>}
       </div>
       {open && <div className="p-4">{children}{conclusao && <BarraConclusao {...c} pendencias={pendenciasMedida}/>}</div>}
     </div>
