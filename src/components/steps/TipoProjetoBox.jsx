@@ -37,7 +37,23 @@ export default function TipoProjetoBox() {
   const op = limiares.inclusivo ? '≤' : '<'
   const criterioTecnico = `${limiares.inclusivo ? 'Acima de' : 'A partir de'} ${fmtNum(limiares.areaMin, 0)} m² ou de ${fmtNum(limiares.alturaMin, 0)} m de altura`
   const criterioSimplificado = `Área ${op} ${fmtNum(limiares.areaMin, 0)} m² e altura ${op} ${fmtNum(limiares.alturaMin, 0)} m`
-  const explicacao = `Enquadramento automático pela área construída e pela altura de cada estrutura — o mesmo critério que define as medidas de segurança exigidas.\n${tipos.tecnico.nome} (${tipos.tecnico.sigla}): ${criterioTecnico}.\n${tipos.simplificado.nome} (${tipos.simplificado.sigla}): ${criterioSimplificado}.${multiplas ? '\nBasta uma estrutura acima do limite para o projeto ser técnico.' : ''}`
+  const Linha = ({ sigla, nome, regra, ativo }) => (
+    <div className={`flex flex-col gap-0.5 rounded-md border border-solid py-1.5 px-2.5 ${ativo ? 'border-red-border bg-red-dim' : 'border-border'}`}>
+      <span className="font-semibold"><span className={ativo ? 'text-red' : ''}>{sigla}</span> · {nome}</span>
+      <span className="text-ink-muted">{regra}</span>
+    </div>
+  )
+  const explicacao = (
+    <div className="flex flex-col gap-2 whitespace-normal">
+      <div>
+        <div className="font-semibold">Enquadramento automático</div>
+        <div className="text-ink-muted">Definido pela área construída e pela altura de cada estrutura — o mesmo critério das medidas de segurança exigidas.</div>
+      </div>
+      <Linha sigla={tipos.tecnico.sigla} nome={tipos.tecnico.nome} regra={criterioTecnico} ativo={tecnico}/>
+      <Linha sigla={tipos.simplificado.sigla} nome={tipos.simplificado.nome} regra={criterioSimplificado} ativo={!tecnico}/>
+      {multiplas && <div className="text-ink-muted">Basta uma estrutura acima do limite para o projeto ser técnico.</div>}
+    </div>
+  )
   return (
     <div className={`mb-6 border border-solid rounded-lg py-4 px-5 flex items-center justify-between gap-4 ${tecnico ? 'border-red-border bg-red-dim' : 'border-border bg-surface'}`}>
       <div className="flex items-center gap-3 min-w-0">
