@@ -16,7 +16,6 @@ import { fmtUn } from '../../utils/numero'
 import ExtensaoConfig from '../../estados/ExtensaoConfig'
 import { textosDoEstado } from '../../estados/registro'
 import TipoProjetoBox from './TipoProjetoBox'
-import InputNumero from '../ui/InputNumero'
 
 const S = {
   section: 'max-w-[980px] mx-auto pt-8 px-10 pb-20',
