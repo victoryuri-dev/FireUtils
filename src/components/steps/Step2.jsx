@@ -37,7 +37,7 @@ function maskCNPJ(raw) {
 // Unidade de medida no fim do input (m, m²), dentro do próprio campo.
 function ComUnidade({ unidade, children }) {
   return (
-    <div className="relative [&_input]:pr-10">
+    <div className="relative [&_input]:pr-10 [&_input]:text-right">
       {children}
       <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] text-ink-faint pointer-events-none select-none">{unidade}</span>
     </div>
