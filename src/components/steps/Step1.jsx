@@ -87,7 +87,7 @@ export default function Step1({ step, totalSteps }) {
             <input value={state.respCNPJ} onChange={setCNPJ} placeholder="00.000.000/0000-00" className="flex-1"/>
             <button type="button" className="btn-ghost btn-auto shrink-0 justify-center px-4" disabled={loading} onClick={() => buscar(state.respCNPJ)}>
               <Icon name="search" size={12}/> {loading ? 'Buscando...' : 'Preencher pelo CNPJ'}
-              <InfoTip side="bottom" align="end" text={'Responsavel pelo uso: empresa ou pessoa que ocupa o imovel — pode ser diferente do proprietario.\nBuscar pelo CNPJ preenche os dados abaixo automaticamente.'}/>
+              <InfoTip side="bottom" align="end" text="Buscar pelo CNPJ preenche os dados abaixo automaticamente."/>
             </button>
           </div>
           {error && (
