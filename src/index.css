@@ -104,22 +104,19 @@
   /* Botões que automatizam (auditar, preencher do CNPJ, buscar do Revit): o
      mesmo brilho vermelho diagonal e os feixes de luz do card do dashboard
      (DashboardPage.css .dashboard-overview), em miniatura. */
-  /* Três faixas de luz: duas inclinadas (pseudo-elementos, larguras e tempos
-     diferentes) e uma mais suave no próprio fundo. `--auto-d` / `--auto-k`
+  /* Duas faixas de luz inclinadas (pseudo-elementos, larguras e tempos
+     diferentes) sobre o brilho vermelho fixo do fundo. `--auto-d` / `--auto-k`
      (atraso e fator de duração) são sorteados por botão em App.jsx pra que
      nenhum fique sincronizado com outro. */
   .btn-auto,.btn-auto:hover{position:relative;isolation:isolate;overflow:hidden;
-    background-image:linear-gradient(105deg,transparent 42%,rgba(255,82,104,.22) 50%,transparent 58%),linear-gradient(135deg,rgba(204,26,50,.30) 0,transparent 72%);
-    background-size:60% 100%,100% 100%;background-repeat:no-repeat;background-position:-80% 0,0 0;
-    animation:btn-auto-faixa calc(8.4s * var(--auto-k,1)) ease-in-out calc(var(--auto-d,0s) - 2s) infinite}
+    background-image:linear-gradient(135deg,rgba(204,26,50,.30) 0,transparent 72%)}
   .btn-auto::before,.btn-auto::after{content:"";position:absolute;z-index:-1;pointer-events:none;opacity:0;filter:blur(.5px)}
   .btn-auto::after{top:-70px;left:-50px;width:26px;height:190px;background:linear-gradient(90deg,transparent,rgba(234,19,48,.10) 38%,rgba(234,19,48,.38) 82%,rgba(255,82,104,.55));transform:translate3d(-30px,0,0) rotate(39deg);animation:btn-auto-feixe calc(5s * var(--auto-k,1)) linear var(--auto-d,0s) infinite}
   .btn-auto::before{top:-70px;left:-70px;width:12px;height:190px;background:linear-gradient(90deg,transparent,rgba(234,19,48,.14) 40%,rgba(255,82,104,.6));transform:translate3d(-30px,0,0) rotate(39deg);animation:btn-auto-feixe calc(7.3s * var(--auto-k,1)) linear calc(var(--auto-d,0s) - 3.1s) infinite}
   .btn-auto:disabled,.btn-auto:disabled::before,.btn-auto:disabled::after{animation-play-state:paused}
   .btn-auto:disabled::before,.btn-auto:disabled::after{opacity:0}
   @keyframes btn-auto-feixe{0%{opacity:0;transform:translate3d(-30px,0,0) rotate(39deg)}15%{opacity:.75}80%{opacity:.75}100%{opacity:0;transform:translate3d(260px,0,0) rotate(39deg)}}
-  @keyframes btn-auto-faixa{0%,100%{background-position:-80% 0,0 0}55%{background-position:180% 0,0 0}}
-  @media (prefers-reduced-motion:reduce){.btn-auto,.btn-auto::before,.btn-auto::after{animation:none}.btn-auto::before,.btn-auto::after{display:none}}
+  @media (prefers-reduced-motion:reduce){.btn-auto::before,.btn-auto::after{animation:none}.btn-auto::before,.btn-auto::after{display:none}}
   .btn-ghost:hover{border-color:color-mix(in srgb,var(--color-ink) 26%,transparent);color:var(--color-ink);background:var(--color-surface-2)}
   .btn-add{display:inline-flex;align-items:center;gap:4px;font-size:11px;background:var(--color-surface);color:var(--color-ink-muted);border:1px solid var(--color-border);padding:6px 10px;border-radius:var(--radius-md)}
   .btn-add:hover{border-color:var(--color-red-border);color:var(--color-red)}
