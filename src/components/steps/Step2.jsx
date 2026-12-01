@@ -37,6 +37,10 @@ function maskCNPJ(raw) {
 
 // ── Modal de edicao de uma Estrutura (torre/bloco) ─────────────────────
 function EstruturaModal({ est, index, dispatch, onClose }) {
+  const { state } = useProjeto()
+  // Pavimentos desta estrutura, do mais alto ao subsolo mais profundo.
+  const pavsEst = state.pavimentos.filter(p => p.estruturaId === est.id).slice().reverse()
+  const somaPavs = Math.round(pavsEst.reduce((t, p) => t + (parseFloat(p.area) || 0), 0) * 100) / 100
   const set = f => e => dispatch({ type:'SET_ESTRUTURA_FIELD', id: est.id, field: f, value: e.target.value })
 
   const nPav   = parseInt(est.nPavimentos) || 1
@@ -142,6 +146,26 @@ function EstruturaModal({ est, index, dispatch, onClose }) {
               </div>
             )}
           </div>
+
+          {pavsEst.length > 0 && (
+            <div className="mt-6">
+              <div className="text-[11px] font-medium text-ink-faint uppercase tracking-[.08em] mb-3 pb-2 border-b border-solid border-border">Área por pavimento</div>
+              <div className="flex flex-col gap-2">
+                {pavsEst.map(p => (
+                  <div key={p.id} className="grid grid-cols-[minmax(0,1fr)_180px] items-center gap-3">
+                    <span className="flex items-center gap-2 text-[13px] text-ink-muted min-w-0 truncate"><Icon name="stair" size={13} className="text-ink-faint shrink-0"/>{p.label}</span>
+                    <div className="fg [&_input]:text-right">
+                      <InputNumero value={p.area} onChange={e => dispatch({ type:'UPDATE_PAV', id: p.id, changes:{ area: e.target.value } })} aria-label={`Área do ${p.label} (m²)`}/>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <div className="flex items-center justify-between mt-3 pt-3 border-t border-solid border-border text-[12px]">
+                <span className="text-ink-muted">Soma dos pavimentos</span>
+                <span className="font-semibold text-ink tabular-nums">{somaPavs > 0 ? fmtUn(somaPavs, 'm²') : '—'}</span>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Footer */}
