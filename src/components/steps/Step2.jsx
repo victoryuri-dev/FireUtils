@@ -6,7 +6,6 @@ import { useLocation } from 'react-router-dom'
 import { useProjeto } from '../../context/ProjetoContext'
 import { getEstadosDisponiveis } from '../../data/normas/index'
 import { alturaEdificacaoBase, limparAlturasOcultas } from '../../data/trrf_calc'
-import { resumoEstrutura } from '../../data/resumoEstrutura'
 import Icon from '../ui/Icon'
 import FormSection from '../ui/FormSection'
 import SwitchToggle from '../ui/SwitchToggle'
@@ -42,7 +41,6 @@ function EstruturaModal({ est, index, dispatch, onClose }) {
 
   const nPav   = parseInt(est.nPavimentos) || 1
   const sub    = parseInt(est.nSubsolos)   || 0
-  const resumo = resumoEstrutura(est)
 
   // Altura calculada e sempre bloqueada — soma Profundidade do subsolo +
   // Altura da edificacao. Predio terreo (1 pavimento acima do solo) nao tem
@@ -143,14 +141,6 @@ function EstruturaModal({ est, index, dispatch, onClose }) {
                 )}
               </div>
             )}
-          </div>
-
-          <div className="rounded-md border border-solid border-border bg-surface-2 p-4 mt-4">
-            <dl className="space-y-3 text-xs">
-              <div><dt className="text-ink-muted">Quantidade de pavimentos (subsolos + pavimentos)</dt><dd className="text-ink font-semibold mt-1">{resumo.pavimentos ?? 'Preencha os pavimentos'}</dd></div>
-              <div><dt className="text-ink-muted">Altura para fins de medidas de segurança</dt><dd className="text-ink font-semibold mt-1">{resumo.altura == null ? 'Preencha as alturas' : fmtUn(resumo.altura, 'm')}</dd></div>
-              <div><dt className="text-ink-muted">Classificação quanto à altura</dt><dd className="text-ink font-semibold mt-1">{resumo.classificacao || 'Preencha as alturas'}</dd></div>
-            </dl>
           </div>
         </div>
 
