@@ -109,8 +109,9 @@
      (atraso e fator de duração) são sorteados por botão em App.jsx pra que
      nenhum fique sincronizado com outro. */
   .btn-auto,.btn-auto:hover{position:relative;isolation:isolate;overflow:hidden;
-    background-image:linear-gradient(135deg,rgba(204,26,50,.30) 0,transparent 72%)}
-  .btn-auto:hover:not(:disabled){background-image:linear-gradient(135deg,rgba(204,26,50,.48) 0,transparent 82%)}
+    background-image:linear-gradient(135deg,rgba(204,26,50,var(--auto-a)) 0,transparent var(--auto-s));
+    transition:--auto-a .45s ease,--auto-s .45s ease,background-color .2s,border-color .2s,color .2s}
+  .btn-auto:hover:not(:disabled){--auto-a:.48;--auto-s:84%}
   .btn-auto::before,.btn-auto::after{content:"";position:absolute;z-index:-1;pointer-events:none;opacity:0;filter:blur(.5px)}
   .btn-auto::after{top:-70px;left:-50px;width:26px;height:190px;background:linear-gradient(90deg,transparent,rgba(234,19,48,.10) 38%,rgba(234,19,48,.38) 82%,rgba(255,82,104,.55));transform:translate3d(-30px,0,0) rotate(39deg);animation:btn-auto-feixe calc(5s * var(--auto-k,1)) linear var(--auto-d,0s) infinite}
   .btn-auto::before{top:-70px;left:-70px;width:12px;height:190px;background:linear-gradient(90deg,transparent,rgba(234,19,48,.14) 40%,rgba(255,82,104,.6));transform:translate3d(-30px,0,0) rotate(39deg);animation:btn-auto-feixe calc(7.3s * var(--auto-k,1)) linear calc(var(--auto-d,0s) - 3.1s) infinite}
@@ -523,3 +524,8 @@
 /* Durante o arrasto de uma seta, nenhuma alça aparece nos nós de destino —
    só a que está sendo puxada. */
 .fluxo-saidas.conectando .react-flow__node .react-flow__handle.source:not(.connectingfrom) { opacity: 0; }
+
+/* Propriedades animáveis do degradê dos botões de automação (.btn-auto):
+   sem o registro, o navegador não consegue fazer a transição do degradê. */
+@property --auto-a{syntax:'<number>';inherits:false;initial-value:.3}
+@property --auto-s{syntax:'<percentage>';inherits:false;initial-value:72%}
