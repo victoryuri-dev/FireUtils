@@ -14,7 +14,7 @@ export default function StepsNav({ steps, current, isUnlocked, getStatus, onGo }
 
         const circleClass = active
           ? 'bg-red border-red text-white'
-          : done ? 'bg-green border-green text-white'
+          : done ? 'bg-green border-green text-bg'
           : partial ? 'bg-transparent border-amber text-amber'
           : 'bg-transparent border-border text-ink-faint'
 
@@ -25,7 +25,7 @@ export default function StepsNav({ steps, current, isUnlocked, getStatus, onGo }
           <div key={n} onClick={() => !locked && onGo(n)}
             className={`flex items-start gap-[11px] px-[22px] py-[9px] relative ${locked ? 'cursor-default opacity-50' : 'cursor-pointer opacity-100'} ${active ? 'bg-[rgba(192,21,42,.04)]' : 'bg-transparent'}`}>
             <div className={`w-[26px] h-[26px] rounded-full border-[1.5px] border-solid flex items-center justify-center text-[11px] font-semibold shrink-0 ${circleClass}`}>
-              {done && !active ? <Icon name="check" size={10} color="#fff"/> : n}
+              {done && !active ? <Icon name="check" size={10} strokeWidth={3} color="var(--color-bg)"/> : n}
             </div>
             <div className="flex-1 pt-[3px]">
               <div className={`text-xs font-medium mb-0.5 ${labelClass}`}>{s.label}</div>
