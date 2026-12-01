@@ -6,7 +6,8 @@ import {
 import { ProjetoProvider, useProjeto, newIds } from './context/ProjetoContext'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import { supabase } from './lib/supabase'
-import { statusNormas } from './lib/normasRemote'
+import { statusNormas, getNormaRemota } from './lib/normasRemote'
+import { resolverLinksNormas } from './utils/linksNormas'
 import { getEstadosDisponiveis, getSE, getHidrantes, getExtintores, getAV, getTRRF, getCompartimentacao, getIluminacao, getSinalizacao, getBrigada, getDeteccaoAlarme } from './data/normas/index'
 import { usePerfil, nomeDeUsuario } from './hooks/usePerfil'
 import LoginPage, { RedefinirSenhaPage } from './pages/LoginPage'
@@ -104,6 +105,75 @@ function AnelCompletude({ size = 18 }) {
   )
 }
 
+// Normativas do estado do projeto: botão no cabeçalho que abre uma lista
+// flutuante com os links oficiais (da base central, os mesmos dos títulos das
+// medidas), cada um numa nova aba.
+const NOMES_MEDIDAS = {
+  acesso_viatura: 'Acesso de viatura', seg_estrutural: 'Segurança estrutural', compart_horizontal: 'Compartimentação horizontal',
+  compart_vertical: 'Compartimentação vertical', controle_acabamento: 'Controle de acabamento', saida_emergencia: 'Saída de emergência',
+  carga_incendio: 'Carga de incêndio', controle_fumaca: 'Controle de fumaça', gerenciamento_risco: 'Gerenciamento de risco',
+  brigada: 'Brigada de incêndio', iluminacao: 'Iluminação de emergência', alarme: 'Alarme de incêndio', deteccao: 'Detecção de incêndio',
+  sinalizacao: 'Sinalização de emergência', extintores: 'Extintores', hidrantes: 'Hidrantes e mangotinhos',
+  sprinklers: 'Chuveiros automáticos', central_gas: 'Central de GLP',
+}
+
+function NormativasEstado({ uf, open, onToggle, onClose }) {
+  const remoto = getNormaRemota(uf, 'links_normas')
+  const itens = []
+  const porUrl = new Map()
+  Object.keys(remoto?.medidas || {}).forEach(medida => {
+    resolverLinksNormas(uf, medida, remoto).forEach(link => {
+      let item = porUrl.get(link.url)
+      if (!item) { item = { ...link, medidas: [] }; porUrl.set(link.url, item); itens.push(item) }
+      const nome = NOMES_MEDIDAS[medida] || medida
+      if (!item.medidas.includes(nome)) item.medidas.push(nome)
+    })
+  })
+  let portal = null
+  try { const u = new URL(remoto?.portal); if (u.protocol === 'https:') portal = u.href } catch { /* sem portal */ }
+  if (!itens.length && !portal) return null
+  return (
+    <div className="relative">
+      <button type="button" onClick={onToggle} title={`Normativas de ${uf}`} aria-label={`Normativas de ${uf}`} aria-expanded={open}
+        className={`w-8 h-8 grid place-items-center rounded-md border border-solid bg-surface transition-colors ${open ? 'border-red text-red bg-red-dim' : 'border-border text-ink-faint hover:text-ink hover:bg-surface-2'}`}>
+        <Icon name="book" size={16}/>
+      </button>
+      {open && (
+        <>
+          <div className="fixed inset-0 z-40" onClick={onClose}/>
+          <section className="absolute right-0 top-[42px] z-50 w-[360px] max-w-[calc(100vw-32px)] max-h-[min(520px,calc(100vh-90px))] flex flex-col bg-surface border border-solid border-border rounded-lg shadow-[var(--shadow-md)] overflow-hidden" aria-label={`Normativas de ${uf}`}>
+            <header className="px-4 py-3 border-b border-solid border-border shrink-0">
+              <div className="text-[13px] font-semibold text-ink">Normativas — {uf}</div>
+              <div className="text-[11px] text-ink-faint mt-0.5">Abrem no site oficial, em nova aba.</div>
+            </header>
+            <ul className="m-0 p-1.5 list-none overflow-y-auto">
+              {itens.map(item => (
+                <li key={item.url}>
+                  <a href={item.url} target="_blank" rel="noopener noreferrer" onClick={onClose}
+                    className="flex items-start gap-2.5 rounded-md px-2.5 py-2 no-underline hover:bg-surface-2 group">
+                    <Icon name="file" size={14} className="text-ink-faint mt-0.5 shrink-0"/>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[13px] font-medium text-ink">{item.titulo}</span>
+                      <span className="block text-[11px] text-ink-faint leading-[1.45]">{item.medidas.join(' · ')}</span>
+                    </span>
+                    <Icon name="externalLink" size={13} className="text-ink-hint group-hover:text-ink mt-0.5 shrink-0"/>
+                  </a>
+                </li>
+              ))}
+            </ul>
+            {portal && (
+              <a href={portal} target="_blank" rel="noopener noreferrer" onClick={onClose}
+                className="flex items-center justify-between gap-2 px-4 py-2.5 border-t border-solid border-border text-[12px] text-ink-muted hover:text-ink no-underline shrink-0">
+                Portal de legislação técnica <Icon name="externalLink" size={13}/>
+              </a>
+            )}
+          </section>
+        </>
+      )}
+    </div>
+  )
+}
+
 function HeaderNotes({ notes, dispatch, open, onToggle, onClose }) {
   return (
     <div className="relative">
@@ -136,6 +206,7 @@ function AppHeader({ onGoProjetos, isProjectPage }) {
   const { state, dispatch, syncStatus } = useProjeto()
   const [menuOpen, setMenuOpen] = useState(false)
   const [notesOpen, setNotesOpen] = useState(false)
+  const [normasOpen, setNormasOpen] = useState(false)
   const navigate = useNavigate()
   const profileName = nomeDeUsuario(perfil, user)
   const { theme, toggleTheme } = useTheme()
@@ -192,12 +263,20 @@ function AppHeader({ onGoProjetos, isProjectPage }) {
             <AnelCompletude/><span className="hidden sm:inline">Auditar projeto</span>
             <span className="sm:hidden">Auditar</span>
           </button>}
+          {isProjectPage && !state.avulso && state.uf && (
+            <NormativasEstado
+              uf={state.uf}
+              open={normasOpen}
+              onToggle={() => { setMenuOpen(false); setNotesOpen(false); setNormasOpen(v => !v) }}
+              onClose={() => setNormasOpen(false)}
+            />
+          )}
           {isProjectPage && (
             <HeaderNotes
               notes={state.notas || []}
               dispatch={dispatch}
               open={notesOpen}
-              onToggle={() => { setMenuOpen(false); setNotesOpen(value => !value) }}
+              onToggle={() => { setMenuOpen(false); setNormasOpen(false); setNotesOpen(value => !value) }}
               onClose={() => setNotesOpen(false)}
             />
           )}
@@ -212,7 +291,7 @@ function AppHeader({ onGoProjetos, isProjectPage }) {
           </button>
         </div>
         <button
-          onClick={() => { setNotesOpen(false); setMenuOpen(o => !o) }}
+          onClick={() => { setNotesOpen(false); setNormasOpen(false); setMenuOpen(o => !o) }}
           title={user?.email}
           className="group flex items-center gap-2.5 min-w-0 cursor-pointer text-ink-muted hover:text-ink transition-colors"
         >

@@ -7,7 +7,7 @@ import {
   SeparatorHorizontal, GripVertical, Copy, MoreVertical, SquareArrowRightExit,
   Bold, Italic, Underline, Strikethrough, List, Palette, Lock, ExternalLink,
   NotebookPen, MessageCircle, Download, Maximize2, Minimize2, Pin, PinOff, FileSignature,
-  Folder, FolderOpen, LockOpen,
+  Folder, FolderOpen, LockOpen, BookOpen,
 } from 'lucide-react'
 import hidranteIconSvg from '../../assets/icons/hidrante-icon.svg?raw'
 import extintorIconSvg from '../../assets/icons/extintor-icon.svg?raw'
@@ -41,7 +41,7 @@ const ICONS = {
   bold: Bold, italic: Italic, underline: Underline, strike: Strikethrough, list: List, palette: Palette,
   lock: Lock, lockOpen: LockOpen, externalLink: ExternalLink,
   notebookPen: NotebookPen, feedback: MessageCircle, download: Download,
-  signature: FileSignature, folder: Folder, folderOpen: FolderOpen,
+  signature: FileSignature, folder: Folder, folderOpen: FolderOpen, book: BookOpen,
 }
 
 // Ícones próprios (SVG entregue pelo design, path fill="currentColor") em vez
