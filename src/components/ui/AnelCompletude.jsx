@@ -4,9 +4,13 @@ import Icon from './Icon'
 // Anel de completude do projeto do item "Auditar projeto" do menu lateral: a mesma conta do
 // dashboard (campos obrigatórios preenchidos / total); 100% vira um check.
 // Cor: verde a 100%, âmbar a partir de 30%, vermelho abaixo.
-export default function AnelCompletude({ size = 18 }) {
+export function usePercentualCompletude() {
   const { campos, pendencias } = useAuditoria()
-  const pct = campos.length > 0 ? Math.round(((campos.length - pendencias.length) / campos.length) * 100) : 0
+  return campos.length > 0 ? Math.round(((campos.length - pendencias.length) / campos.length) * 100) : 0
+}
+
+export default function AnelCompletude({ size = 18 }) {
+  const pct = usePercentualCompletude()
   const r = 9.5, c = 2 * Math.PI * r
   const completo = pct === 100
   // Mesma regra de cores do anel dos cards de "Meus projetos".

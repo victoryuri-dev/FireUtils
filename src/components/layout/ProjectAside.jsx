@@ -5,11 +5,11 @@ import logoFullDark from '../../assets/logo-fireutils-dark.svg'
 import { SISTEMAS } from '../../data/sistemasMenu'
 import { useProjeto } from '../../context/ProjetoContext'
 import { ehProjetoHidrantes } from '../../data/hidrantesRapido'
-import AnelCompletude from '../ui/AnelCompletude'
+import AnelCompletude, { usePercentualCompletude } from '../ui/AnelCompletude'
 
 // Lista completa de sistemas — mesma ordem do Step7
 
-function NavItem({ pageKey, icon, iconNode, label, onClick, activePage, collapsed, onNavigate, auto }) {
+function NavItem({ pageKey, icon, iconNode, label, hoverLabel, onClick, activePage, collapsed, onNavigate, auto }) {
   const active = activePage === pageKey
   return (
     <button
@@ -17,7 +17,7 @@ function NavItem({ pageKey, icon, iconNode, label, onClick, activePage, collapse
       onClick={onClick || (() => onNavigate(pageKey))}
       title={collapsed ? label : undefined}
       className={[
-        'relative w-full flex items-center gap-2.5 cursor-pointer whitespace-nowrap transition-[background-color,color] duration-100 text-[13px] border-l-2 border-y-0 border-r-0 border-solid',
+        'group relative w-full flex items-center gap-2.5 cursor-pointer whitespace-nowrap transition-[background-color,color] duration-100 text-[13px] border-l-2 border-y-0 border-r-0 border-solid',
         collapsed ? 'py-2.5 px-0 justify-center' : 'py-2.5 px-5 justify-start',
         active
           ? 'text-white font-medium bg-[rgba(204,26,50,.18)] border-l-red'
@@ -27,7 +27,9 @@ function NavItem({ pageKey, icon, iconNode, label, onClick, activePage, collapse
       ].filter(Boolean).join(' ')}
     >
       {iconNode || <Icon name={icon} size={18} className="shrink-0"/>}
-      {!collapsed && <span className="overflow-hidden text-ellipsis">{label}</span>}
+      {!collapsed && (hoverLabel
+        ? <span className="overflow-hidden text-ellipsis"><span className="group-hover:hidden">{label}</span><span className="hidden group-hover:inline">{hoverLabel}</span></span>
+        : <span className="overflow-hidden text-ellipsis">{label}</span>)}
     </button>
   )
 }
@@ -48,6 +50,7 @@ function salvarMenuRecolhido(valor) {
 
 export default function ProjectAside({ activePage, onNavigate }) {
   const { sistemas } = useMedidasObrigatorias()
+  const pctCompleto = usePercentualCompletude()
   const { state } = useProjeto()
   // Telas estreitas sempre abrem recolhidas (sem sobrescrever a preferência salva);
   // nas demais vale a última escolha do usuário.
@@ -117,7 +120,7 @@ export default function ProjectAside({ activePage, onNavigate }) {
       <div className="py-1.5 border-b border-solid border-[#2b2b32] shrink-0">
         <NavItem pageKey="dashboard" icon="dash"     label="Dashboard" {...itemProps}/>
         <NavItem pageKey="config"    icon="settings" label="Configuração" {...itemProps}/>
-        <NavItem pageKey="auditoria" auto iconNode={<span className="w-[18px] h-[18px] grid place-items-center shrink-0"><AnelCompletude size={18}/></span>} label="Auditar projeto" {...itemProps}/>
+        <NavItem pageKey="auditoria" auto iconNode={<span className="w-[18px] h-[18px] grid place-items-center shrink-0"><AnelCompletude size={18}/></span>} label={`${pctCompleto}% Concluído`} hoverLabel="Auditar projeto" {...itemProps}/>
       </div>
 
       {/* Medidas de segurança + Documentos */}
