@@ -142,9 +142,9 @@ function EstruturaModal({ est, index, dispatch, onClose }) {
           {/* Pavimentos: quantidade, área de cada um e total */}
           <div className="mb-6">
             <div className="text-[10px] font-medium text-ink-faint uppercase tracking-[.06em] mb-2">Pavimentos</div>
-            <div className="g2 mb-3">
-              <div className="fg"><label>No de pavimentos acima do solo <Obrigatorio id={`${est.id}.nPavimentos`}/></label><Contador min={1} max={50} value={est.nPavimentos} onChange={handleNPav} rotulo="pavimento"/></div>
-              <div className="fg"><label>No de subsolos</label><Contador min={0} max={20} value={est.nSubsolos} onChange={handleNSub} rotulo="subsolo"/></div>
+            <div className="g2 mb-3 items-end !gap-x-8">
+              <div className="fg"><label className="min-h-[26px] items-center">No de pavimentos acima do solo <Obrigatorio id={`${est.id}.nPavimentos`}/></label><Contador min={1} max={50} value={est.nPavimentos} onChange={handleNPav} rotulo="pavimento"/></div>
+              <div className="fg"><label className="min-h-[26px] items-center">No de subsolos</label><Contador min={0} max={20} value={est.nSubsolos} onChange={handleNSub} rotulo="subsolo"/></div>
             </div>
 
             {pavsEst.length > 0 && (
