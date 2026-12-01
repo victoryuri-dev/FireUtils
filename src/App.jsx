@@ -7,7 +7,7 @@ import { ProjetoProvider, useProjeto, newIds } from './context/ProjetoContext'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import { supabase } from './lib/supabase'
 import { statusNormas, getNormaRemota } from './lib/normasRemote'
-import { resolverLinksNormas } from './utils/linksNormas'
+import { resolverLinksNormas, resolverNormasGerais } from './utils/linksNormas'
 import { getEstadosDisponiveis, getSE, getHidrantes, getExtintores, getAV, getTRRF, getCompartimentacao, getIluminacao, getSinalizacao, getBrigada, getDeteccaoAlarme } from './data/normas/index'
 import { usePerfil, nomeDeUsuario } from './hooks/usePerfil'
 import LoginPage, { RedefinirSenhaPage } from './pages/LoginPage'
@@ -119,9 +119,10 @@ const NOMES_MEDIDAS = {
 
 function NormativasEstado({ uf, open, onToggle, onClose }) {
   const remoto = getNormaRemota(uf, 'links_normas')
-  const itens = []
+  // Lista completa de normas do estado, se cadastrada; senão, os links por medida.
+  const itens = resolverNormasGerais(remoto)
   const porUrl = new Map()
-  Object.keys(remoto?.medidas || {}).forEach(medida => {
+  if (!itens.length) Object.keys(remoto?.medidas || {}).forEach(medida => {
     resolverLinksNormas(uf, medida, remoto).forEach(link => {
       let item = porUrl.get(link.url)
       if (!item) { item = { ...link, medidas: [] }; porUrl.set(link.url, item); itens.push(item) }
@@ -131,7 +132,7 @@ function NormativasEstado({ uf, open, onToggle, onClose }) {
   })
   let portal = null
   try { const u = new URL(remoto?.portal); if (u.protocol === 'https:') portal = u.href } catch { /* sem portal */ }
-  itens.sort((a, b) => a.titulo.localeCompare(b.titulo, 'pt-BR', { numeric: true }))
+  if (!remoto?.normas) itens.sort((a, b) => a.titulo.localeCompare(b.titulo, 'pt-BR', { numeric: true }))
   if (!itens.length && !portal) return null
   return (
     <div className="relative">
@@ -153,8 +154,8 @@ function NormativasEstado({ uf, open, onToggle, onClose }) {
                   <a href={item.url} target="_blank" rel="noopener noreferrer" onClick={onClose}
                     className="flex items-center gap-2.5 rounded-md px-2.5 py-2 no-underline hover:bg-surface-2 group">
                     <Icon name="file" size={14} className="text-ink-faint shrink-0"/>
-                    <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-ink" title={`${item.titulo} - ${item.medidas.join(' · ')}`}>
-                      {item.titulo} - {item.medidas.join(' · ')}
+                    <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-ink" title={`${item.titulo}${item.medidas.length ? ` - ${item.medidas.join(' · ')}` : ''}`}>
+                      {item.titulo}{item.medidas.length ? ` - ${item.medidas.join(' · ')}` : ''}
                     </span>
                     <Icon name="externalLink" size={13} className="text-ink-hint group-hover:text-ink shrink-0"/>
                   </a>
