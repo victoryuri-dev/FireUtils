@@ -104,8 +104,8 @@
   /* Botões que automatizam (auditar, preencher do CNPJ, buscar do Revit): o
      mesmo brilho vermelho diagonal e os feixes de luz do card do dashboard
      (DashboardPage.css .dashboard-overview), em miniatura. */
-  /* Duas faixas de luz inclinadas (pseudo-elementos, larguras e tempos
-     diferentes) sobre o brilho vermelho fixo do fundo. `--auto-d` / `--auto-k`
+  /* Brilho vermelho fixo no fundo e, só no hover, duas faixas de luz
+     inclinadas (pseudo-elementos, larguras e tempos diferentes). `--auto-d` / `--auto-k`
      (atraso e fator de duração) são sorteados por botão em App.jsx pra que
      nenhum fique sincronizado com outro. */
   .btn-auto,.btn-auto:hover{position:relative;isolation:isolate;overflow:hidden;
@@ -113,8 +113,11 @@
     transition:--auto-a .45s ease,--auto-s .45s ease,background-color .2s,border-color .2s,color .2s}
   .btn-auto:hover:not(:disabled){--auto-a:.48;--auto-s:84%}
   .btn-auto::before,.btn-auto::after{content:"";position:absolute;z-index:-1;pointer-events:none;opacity:0;filter:blur(.5px)}
-  .btn-auto::after{top:-70px;left:-50px;width:26px;height:190px;background:linear-gradient(90deg,transparent,rgba(234,19,48,.10) 38%,rgba(234,19,48,.38) 82%,rgba(255,82,104,.55));transform:translate3d(-30px,0,0) rotate(39deg);animation:btn-auto-feixe calc(5s * var(--auto-k,1)) linear var(--auto-d,0s) infinite}
-  .btn-auto::before{top:-70px;left:-70px;width:12px;height:190px;background:linear-gradient(90deg,transparent,rgba(234,19,48,.14) 40%,rgba(255,82,104,.6));transform:translate3d(-30px,0,0) rotate(39deg);animation:btn-auto-feixe calc(7.3s * var(--auto-k,1)) linear calc(var(--auto-d,0s) - 3.1s) infinite}
+  .btn-auto::after{top:-70px;left:-50px;width:26px;height:190px;background:linear-gradient(90deg,transparent,rgba(234,19,48,.10) 38%,rgba(234,19,48,.38) 82%,rgba(255,82,104,.55));transform:translate3d(-30px,0,0) rotate(39deg)}
+  .btn-auto::before{top:-70px;left:-70px;width:12px;height:190px;background:linear-gradient(90deg,transparent,rgba(234,19,48,.14) 40%,rgba(255,82,104,.6));transform:translate3d(-30px,0,0) rotate(39deg)}
+  /* As faixas só correm enquanto o mouse está sobre o botão. */
+  .btn-auto:hover:not(:disabled)::after{animation:btn-auto-feixe calc(3.2s * var(--auto-k,1)) linear infinite}
+  .btn-auto:hover:not(:disabled)::before{animation:btn-auto-feixe calc(4.6s * var(--auto-k,1)) linear calc(var(--auto-d,0s) / -4 - 1.4s) infinite}
   .btn-auto:disabled,.btn-auto:disabled::before,.btn-auto:disabled::after{animation-play-state:paused}
   .btn-auto:disabled::before,.btn-auto:disabled::after{opacity:0}
   @keyframes btn-auto-feixe{0%{opacity:0;transform:translate3d(-30px,0,0) rotate(39deg)}15%{opacity:.75}80%{opacity:.75}100%{opacity:0;transform:translate3d(260px,0,0) rotate(39deg)}}
