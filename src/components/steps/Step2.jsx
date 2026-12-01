@@ -34,6 +34,16 @@ function maskCNPJ(raw) {
   return `${d.slice(0, 2)}.${d.slice(2, 5)}.${d.slice(5, 8)}/${d.slice(8, 12)}-${d.slice(12)}`
 }
 
+// Unidade de medida no fim do input (m, m²), dentro do próprio campo.
+function ComUnidade({ unidade, children }) {
+  return (
+    <div className="relative [&_input]:pr-10">
+      {children}
+      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] text-ink-faint pointer-events-none select-none">{unidade}</span>
+    </div>
+  )
+}
+
 // Campo de contagem com − e + (inserir/retirar pavimentos), que também aceita digitar.
 function Contador({ value, onChange, min = 0, max = 50, rotulo }) {
   const n = parseInt(value) || 0
@@ -155,7 +165,7 @@ function EstruturaModal({ est, index, dispatch, onClose }) {
                       <InlineEditableNome value={p.label} onCommit={label => dispatch({ type:'UPDATE_PAV', id: p.id, changes:{ label } })} textClassName="text-[13px] text-ink-muted truncate"/>
                     </span>
                     <div className="fg [&_input]:text-right [&_input]:h-9">
-                      <InputNumero value={p.area} onChange={e => dispatch({ type:'UPDATE_PAV', id: p.id, changes:{ area: e.target.value } })} aria-label={`Área do ${p.label} (m²)`}/>
+                      <ComUnidade unidade="m²"><InputNumero value={p.area} onChange={e => dispatch({ type:'UPDATE_PAV', id: p.id, changes:{ area: e.target.value } })} aria-label={`Área do ${p.label} (m²)`}/></ComUnidade>
                     </div>
                   </div>
                 ))}
@@ -173,18 +183,18 @@ function EstruturaModal({ est, index, dispatch, onClose }) {
             <div className="g2">
               <div className="fg">
                 <label>Altura total (m) <InfoTip text="medida entre o nível do solo ao ponto mais alto da edificação"/></label>
-                <InputNumero step="0.1" value={est.altura} onChange={set('altura')}/>
+                <ComUnidade unidade="m"><InputNumero step="0.1" value={est.altura} onChange={set('altura')}/></ComUnidade>
               </div>
               {sub > 0 && (
                 <div className="fg">
                   <label>Profundidade do subsolo (m) <Obrigatorio id={`${est.id}.profundidadeSubsolo`}/><InfoTip text="medida entre o piso de descarga da edificação ao piso do subsolo"/></label>
-                  <InputNumero step="0.1" min="0" value={est.profundidadeSubsolo ?? ''} onChange={handleProfundidade}/>
+                  <ComUnidade unidade="m"><InputNumero step="0.1" min="0" value={est.profundidadeSubsolo ?? ''} onChange={handleProfundidade}/></ComUnidade>
                 </div>
               )}
               {nPav > 1 && (
                 <div className="fg">
                   <label>Altura piso a piso (m) <Obrigatorio id={`${est.id}.alturaEdificacao`}/><InfoTip text="medida entre o nível do piso de descarga ao piso do último pavimento"/></label>
-                  <InputNumero step="0.1" min="0" value={est.alturaEdificacao ?? ''} onChange={handleAlturaEdificacao}/>
+                  <ComUnidade unidade="m"><InputNumero step="0.1" min="0" value={est.alturaEdificacao ?? ''} onChange={handleAlturaEdificacao}/></ComUnidade>
                 </div>
               )}
             </div>
