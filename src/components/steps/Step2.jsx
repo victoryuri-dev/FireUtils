@@ -34,6 +34,20 @@ function maskCNPJ(raw) {
   return `${d.slice(0, 2)}.${d.slice(2, 5)}.${d.slice(5, 8)}/${d.slice(8, 12)}-${d.slice(12)}`
 }
 
+// Campo de contagem com − e + (inserir/retirar pavimentos), que também aceita digitar.
+function Contador({ value, onChange, min = 0, max = 50, rotulo }) {
+  const n = parseInt(value) || 0
+  const ir = novo => onChange({ target: { value: String(Math.min(max, Math.max(min, novo))) } })
+  const botao = 'w-10 h-10 shrink-0 flex items-center justify-center rounded-md border border-solid border-border bg-surface text-ink-muted text-[18px] leading-none cursor-pointer hover:bg-surface-2 hover:text-ink disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-surface'
+  return (
+    <div className="flex items-stretch gap-2">
+      <button type="button" className={botao} onClick={() => ir(n - 1)} disabled={n <= min} aria-label={`Retirar ${rotulo}`} title={`Retirar ${rotulo}`}>−</button>
+      <InputNumero step="1" min={min} max={max} value={value} onChange={onChange} className="flex-1 min-w-0 text-center"/>
+      <button type="button" className={botao} onClick={() => ir(n + 1)} disabled={n >= max} aria-label={`Inserir ${rotulo}`} title={`Inserir ${rotulo}`}>+</button>
+    </div>
+  )
+}
+
 // ── Modal de edicao de uma Estrutura (torre/bloco) ─────────────────────
 function EstruturaModal({ est, index, dispatch, onClose }) {
   const { state } = useProjeto()
@@ -129,8 +143,8 @@ function EstruturaModal({ est, index, dispatch, onClose }) {
           <div className="mb-6">
             <div className="text-[10px] font-medium text-ink-faint uppercase tracking-[.06em] mb-2">Pavimentos</div>
             <div className="g2 mb-3">
-              <div className="fg"><label>No de pavimentos acima do solo <Obrigatorio id={`${est.id}.nPavimentos`}/></label><InputNumero min="1" max="50" value={est.nPavimentos} onChange={handleNPav}/></div>
-              <div className="fg"><label>No de subsolos</label><InputNumero min="0" value={est.nSubsolos} onChange={handleNSub}/></div>
+              <div className="fg"><label>No de pavimentos acima do solo <Obrigatorio id={`${est.id}.nPavimentos`}/></label><Contador min={1} max={50} value={est.nPavimentos} onChange={handleNPav} rotulo="pavimento"/></div>
+              <div className="fg"><label>No de subsolos</label><Contador min={0} max={20} value={est.nSubsolos} onChange={handleNSub} rotulo="subsolo"/></div>
             </div>
 
             {pavsEst.length > 0 && (
