@@ -520,8 +520,18 @@ function PavCard({ pav, classificacao, onOpen, cargaDe, tomPadrao }) {
 function ClassificacaoAnexoB() {
   const { state, dispatch } = useProjeto()
   const [adicionando, setAdicionando] = useState(false)
-  const { cargaMap } = useNorma()
+  const { cargaMap, cnaesDiv } = useNorma()
   const { divisoes, cnaes } = opcoesClassificacaoAnexoB(state)
+  // Cor de cada divisão = risco da carga de incêndio (a mesma das pílulas dos
+  // cards de pavimento): maior carga da divisão entre as estruturas.
+  const TOM_DIV = { green: 'text-green border-green-border bg-green-dim', amber: 'text-amber border-amber-border bg-amber-dim', red: 'text-red border-red-border bg-red-dim', neutral: 'text-ink border-border bg-bg' }
+  const tomDaDivisao = d => {
+    const q = state.estruturas.reduce((m, est) => {
+      const divMap = collectDivs(state.pavimentos.filter(p => p.estruturaId === est.id))
+      return Math.max(m, cargaDaDivisao(divMap, state.cargaState[est.id] || {}, d, cnaesDiv) || 0)
+    }, 0)
+    return q > 0 ? TOM_DIV[q <= 300 ? 'green' : q <= 1200 ? 'amber' : 'red'] : TOM_DIV.neutral
+  }
   const escolha = state.anexoBClassificacao || { divisoesOcultas: [], cnaePrincipal: '' }
   const ocultas = divisoes.filter(d => (escolha.divisoesOcultas || []).includes(d))
   const visiveis = divisoes.filter(d => !ocultas.includes(d))
@@ -547,10 +557,10 @@ function ClassificacaoAnexoB() {
         <div className="flex flex-wrap items-center gap-2">
           {visiveis.length === 0 && <span className="text-xs text-ink-faint">Nenhuma divisão na classificação.</span>}
           {visiveis.map(d => (
-            <span key={d} className="inline-flex items-center gap-1.5 text-[12px] tabular-nums font-semibold text-ink py-1 pl-2.5 pr-1.5 rounded-full bg-bg border border-solid border-border">
+            <span key={d} className={`inline-flex items-center gap-1.5 text-[12px] tabular-nums font-semibold py-1 pl-2.5 pr-1.5 rounded-full border border-solid ${tomDaDivisao(d)}`}>
               {d}
               <button type="button" onClick={() => salvar({ divisoesOcultas: [...(escolha.divisoesOcultas || []), d] })}
-                className="bg-transparent border-none text-ink-faint hover:text-red cursor-pointer p-0.5 leading-none" aria-label={`Remover ${d} do Anexo B`} title="Remover do Anexo B">
+                className="bg-transparent border-none text-current opacity-60 hover:opacity-100 cursor-pointer p-0.5 leading-none" aria-label={`Remover ${d} do Anexo B`} title="Remover do Anexo B">
                 <Icon name="x" size={11}/>
               </button>
             </span>
