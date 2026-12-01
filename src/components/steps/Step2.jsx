@@ -50,9 +50,9 @@ function ComUnidade({ unidade, children }) {
 function Contador({ value, onChange, min = 0, max = 50, rotulo }) {
   const n = parseInt(value) || 0
   const ir = novo => onChange({ target: { value: String(Math.min(max, Math.max(min, novo))) } })
-  const botao = 'w-10 h-10 shrink-0 flex items-center justify-center rounded-md border border-solid border-border bg-surface text-ink-muted text-[18px] leading-none cursor-pointer hover:bg-surface-2 hover:text-ink disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-surface'
+  const botao = 'w-9 h-10 shrink-0 flex items-center justify-center rounded-md border border-solid border-border bg-surface text-ink-muted text-[18px] leading-none cursor-pointer hover:bg-surface-2 hover:text-ink disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-surface'
   return (
-    <div className="flex items-stretch gap-2">
+    <div className="flex items-stretch gap-1.5">
       <button type="button" className={botao} onClick={() => ir(n - 1)} disabled={n <= min} aria-label={`Retirar ${rotulo}`} title={`Retirar ${rotulo}`}>−</button>
       <InputNumero step="1" min={min} max={max} value={value} onChange={onChange} className="flex-1 min-w-0 text-center"/>
       <button type="button" className={botao} onClick={() => ir(n + 1)} disabled={n >= max} aria-label={`Inserir ${rotulo}`} title={`Inserir ${rotulo}`}>+</button>
@@ -157,7 +157,7 @@ function EstruturaModal({ est, index, dispatch, onClose }) {
     >
       <div
         onClick={e => e.stopPropagation()}
-        className="modal-caixa bg-surface border border-solid border-border rounded-lg w-[560px] max-w-[96vw] max-h-[92vh] flex flex-col overflow-hidden shadow-[0_24px_64px_rgba(0,0,0,.55)]"
+        className="modal-caixa bg-surface border border-solid border-border rounded-lg w-[620px] max-w-[96vw] max-h-[92vh] flex flex-col overflow-hidden shadow-[0_24px_64px_rgba(0,0,0,.55)]"
       >
         {/* Header */}
         <div className="flex items-center justify-between gap-3 py-[18px] px-[22px] border-b border-solid border-border shrink-0">
@@ -177,12 +177,10 @@ function EstruturaModal({ est, index, dispatch, onClose }) {
           {/* Pavimentos: quantidade, área de cada um e total */}
           <div className="mb-6">
             <div className="text-[10px] font-medium text-ink-faint uppercase tracking-[.06em] mb-2">Pavimentos</div>
-            <div className="g2 mb-3 items-end !gap-x-8">
-              <div className="fg"><label className="min-h-[26px] items-center">No de pavimentos acima do solo <Obrigatorio id={`${est.id}.nPavimentos`}/></label><Contador min={1} max={50} value={est.nPavimentos} onChange={handleNPav} rotulo="pavimento"/></div>
-              <div className="fg"><label className="min-h-[26px] items-center">No de subsolos</label><Contador min={0} max={20} value={est.nSubsolos} onChange={handleNSub} rotulo="subsolo"/></div>
-            </div>
-            <div className="g2 mb-3 items-end !gap-x-8">
-              <div className="fg"><label className="min-h-[26px] items-center">No de mezaninos <InfoTip text={`Mezanino não conta como pavimento quando sua área não ultrapassa 1/3 da área do pavimento onde se situa, limitada a ${MEZANINO.areaMaxM2} m². Acima disso, conta como pavimento e deve entrar na quantidade de pavimentos acima.`}/></label><Contador min={0} max={20} value={mezs.length} onChange={setQtdMezaninos} rotulo="mezanino"/></div>
+            <div className="grid grid-cols-3 gap-x-4 gap-y-3 mb-3 items-end max-[560px]:grid-cols-1">
+              <div className="fg"><label className="min-h-[34px] items-end">Pavimentos acima do solo <Obrigatorio id={`${est.id}.nPavimentos`}/></label><Contador min={1} max={50} value={est.nPavimentos} onChange={handleNPav} rotulo="pavimento"/></div>
+              <div className="fg"><label className="min-h-[34px] items-end">Subsolos</label><Contador min={0} max={20} value={est.nSubsolos} onChange={handleNSub} rotulo="subsolo"/></div>
+              <div className="fg"><label className="min-h-[34px] items-end">Mezaninos <InfoTip text={`Mezanino não conta como pavimento quando sua área não ultrapassa 1/3 da área do pavimento onde se situa, limitada a ${MEZANINO.areaMaxM2} m². Acima disso, conta como pavimento e deve entrar na quantidade de pavimentos acima.`}/></label><Contador min={0} max={20} value={mezs.length} onChange={setQtdMezaninos} rotulo="mezanino"/></div>
             </div>
 
             {pavsEst.length > 0 && (
@@ -241,7 +239,7 @@ function EstruturaModal({ est, index, dispatch, onClose }) {
           {/* Alturas */}
           <div>
             <div className="text-[10px] font-medium text-ink-faint uppercase tracking-[.06em] mb-2">Alturas</div>
-            <div className="g2">
+            <div className="grid gap-x-4 gap-y-3 grid-cols-[repeat(auto-fit,minmax(150px,1fr))]">
               <div className="fg">
                 <label>Altura total (m) <InfoTip text="medida entre o nível do solo ao ponto mais alto da edificação"/></label>
                 <ComUnidade unidade="m"><InputNumero step="0.1" value={est.altura} onChange={set('altura')}/></ComUnidade>
