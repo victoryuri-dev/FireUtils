@@ -112,9 +112,9 @@ export default function AcessoViaturaPage() {
         <div className="mb-8">
           <SectionTitle n={1} label="Exigibilidade da Via de Acesso"/>
           <Card className="mb-3">
-            <div className="py-3.5 px-[28px] flex flex-col lg:flex-row lg:justify-between gap-4.5">
+            <div className="py-3.5 px-[28px] flex flex-col lg:flex-row lg:justify-between lg:items-end gap-4.5 [&_input]:h-9 [&_button]:h-9">
               <Field label="Maior altura piso a piso">
-                <div className={`${inputClass} bg-surface-2 flex items-center font-bold text-ink`}>{fmt(altura)} m</div>
+                <div className={`${inputClass} h-9 bg-surface-2 flex items-center font-bold text-ink`}>{fmt(altura)} m</div>
               </Field>
               <Field label={<>Afastamento da edificação até o meio-fio da via pública <Obrigatorio id="acessoViatura.afastamentoMeioFio"/></>}>
                 <NumberInput value={inputs.afastamentoMeioFio} onChange={v => set({ afastamentoMeioFio: v })} suffix="m" required/>
@@ -135,12 +135,6 @@ export default function AcessoViaturaPage() {
             </span>
           </div>
         </div>
-
-        {!gat.exigido && (
-          <div className="py-12 px-10 text-center border border-dashed border-border rounded-lg text-ink-faint text-[13px]">
-            Nenhuma via de acesso dedicada é exigida para esta edificação — as seções de dimensionamento aparecem aqui quando a exigência for ativada acima.
-          </div>
-        )}
 
         {gat.exigido && (
           <div className="flex flex-col gap-8">
