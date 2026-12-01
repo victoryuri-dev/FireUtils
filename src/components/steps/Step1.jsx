@@ -87,7 +87,7 @@ export default function Step1({ step, totalSteps }) {
           <label>CNPJ <Obrigatorio id={'respCNPJ'}/></label>
           <div className="flex gap-2 items-start">
             <input value={state.respCNPJ} onChange={setCNPJ} placeholder="00.000.000/0000-00" className="flex-1"/>
-            <button type="button" className="btn-ghost shrink-0" disabled={loading} onClick={() => buscar(state.respCNPJ)}>
+            <button type="button" className="btn-ghost btn-auto shrink-0" disabled={loading} onClick={() => buscar(state.respCNPJ)}>
               <Icon name="search" size={12}/> {loading ? 'Buscando...' : 'Preencher pelo CNPJ'}
             </button>
           </div>

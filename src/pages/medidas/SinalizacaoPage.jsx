@@ -377,7 +377,7 @@ export default function SinalizacaoPage() {
           </div>
           <div className="shrink-0 flex flex-col items-end gap-1.5">
             <input ref={fileInputRef} type="file" accept=".json" className="hidden" onChange={handleImport}/>
-            <button className="btn-ghost flex items-center gap-1.5 whitespace-nowrap" onClick={handleBuscarRevit} disabled={buscando}>
+            <button className="btn-ghost btn-auto flex items-center gap-1.5 whitespace-nowrap" onClick={handleBuscarRevit} disabled={buscando}>
               <Icon name="upload" size={13}/>
               {buscando ? 'Buscando…' : 'Buscar do Revit'}
             </button>
@@ -400,7 +400,7 @@ export default function SinalizacaoPage() {
               <div className="flex items-center gap-2">
                 <EstruturaHeaderInfo estrutura={est} semArea/>
                 {exigido && (
-                  <button type="button" className="btn-ghost text-[10px] py-1 px-2 gap-1"
+                  <button type="button" className="btn-ghost btn-auto text-[10px] py-1 px-2 gap-1"
                     onClick={e => { e.stopPropagation(); handleBuscarRevitEstrutura(est.id) }}
                     disabled={buscandoEstruturaId === est.id}
                     title="Buscar do Revit só os dados desta estrutura">

@@ -564,7 +564,7 @@ export default function HidrantesPage({ extra = null, etapaFixa = null }) {
             <div className="flex items-center justify-end gap-4 mb-7">
               <div className="shrink-0 flex flex-col items-end gap-1.5">
                 <input ref={fileInputRef} type="file" accept=".json" className="hidden" onChange={handleImport}/>
-                <button className="btn-ghost flex items-center gap-1.5 whitespace-nowrap" onClick={handleBuscarRevit} disabled={buscando}>
+                <button className="btn-ghost btn-auto flex items-center gap-1.5 whitespace-nowrap" onClick={handleBuscarRevit} disabled={buscando}>
                   <Icon name="upload" size={13}/>
                   {buscando ? 'Buscando…' : 'Buscar do Revit'}
                 </button>

@@ -185,7 +185,7 @@ function BuscaCnaePorCnpj({ pav, dispatch }) {
     if (cnpjDigits.length !== 14) return null
     return (
       <div className="mb-5">
-        <button type="button" className="btn-ghost" onClick={() => buscar(state.respCNPJ)}>
+        <button type="button" className="btn-ghost btn-auto" onClick={() => buscar(state.respCNPJ)}>
           <Icon name="search" size={12}/> Preencher do CNPJ
         </button>
       </div>

@@ -188,7 +188,7 @@ function AppHeader({ onGoProjetos, isProjectPage }) {
       {/* Direita — conta */}
       <div className="flex items-center gap-5 sm:gap-6 relative shrink-0">
         <div className="flex items-center gap-2">
-          {isProjectPage && !ehProjetoHidrantes(state) && <button type="button" className="btn-ghost text-xs" onClick={() => navigate(`/projeto/${state.id}/auditoria`)}>
+          {isProjectPage && !ehProjetoHidrantes(state) && <button type="button" className="btn-ghost btn-auto text-xs" onClick={() => navigate(`/projeto/${state.id}/auditoria`)}>
             <AnelCompletude/><span className="hidden sm:inline">Auditar projeto</span>
             <span className="sm:hidden">Auditar</span>
           </button>}
