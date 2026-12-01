@@ -131,6 +131,7 @@ function NormativasEstado({ uf, open, onToggle, onClose }) {
   })
   let portal = null
   try { const u = new URL(remoto?.portal); if (u.protocol === 'https:') portal = u.href } catch { /* sem portal */ }
+  itens.sort((a, b) => a.titulo.localeCompare(b.titulo, 'pt-BR', { numeric: true }))
   if (!itens.length && !portal) return null
   return (
     <div className="relative">
@@ -150,13 +151,12 @@ function NormativasEstado({ uf, open, onToggle, onClose }) {
               {itens.map(item => (
                 <li key={item.url}>
                   <a href={item.url} target="_blank" rel="noopener noreferrer" onClick={onClose}
-                    className="flex items-start gap-2.5 rounded-md px-2.5 py-2 no-underline hover:bg-surface-2 group">
-                    <Icon name="file" size={14} className="text-ink-faint mt-0.5 shrink-0"/>
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-[13px] font-medium text-ink">{item.titulo}</span>
-                      <span className="block text-[11px] text-ink-faint leading-[1.45]">{item.medidas.join(' · ')}</span>
+                    className="flex items-center gap-2.5 rounded-md px-2.5 py-2 no-underline hover:bg-surface-2 group">
+                    <Icon name="file" size={14} className="text-ink-faint shrink-0"/>
+                    <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-ink" title={`${item.titulo} - ${item.medidas.join(' · ')}`}>
+                      {item.titulo} - {item.medidas.join(' · ')}
                     </span>
-                    <Icon name="externalLink" size={13} className="text-ink-hint group-hover:text-ink mt-0.5 shrink-0"/>
+                    <Icon name="externalLink" size={13} className="text-ink-hint group-hover:text-ink shrink-0"/>
                   </a>
                 </li>
               ))}
