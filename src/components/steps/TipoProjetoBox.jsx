@@ -1,6 +1,8 @@
 import { useProjeto } from '../../context/ProjetoContext'
 import { enquadrarTipoProjeto, getTiposProjeto } from '../../data/tipoProjeto'
 import Icon from '../ui/Icon'
+import InfoTip from '../ui/InfoTip'
+import { fmtNum } from '../../utils/numero'
 
 // Tipo de projeto (técnico ou simplificado) — só informa o enquadramento,
 // que é automático (data/tipoProjeto.js): área e altura de cada estrutura
@@ -32,6 +34,10 @@ export default function TipoProjetoBox() {
   }
 
   const tecnico = tipo === 'tecnico'
+  const op = limiares.inclusivo ? '≤' : '<'
+  const criterioTecnico = `${limiares.inclusivo ? 'Acima de' : 'A partir de'} ${fmtNum(limiares.areaMin, 0)} m² ou de ${fmtNum(limiares.alturaMin, 0)} m de altura`
+  const criterioSimplificado = `Área ${op} ${fmtNum(limiares.areaMin, 0)} m² e altura ${op} ${fmtNum(limiares.alturaMin, 0)} m`
+  const explicacao = `Enquadramento automático pela área construída e pela altura de cada estrutura — o mesmo critério que define as medidas de segurança exigidas.\n${tipos.tecnico.nome} (${tipos.tecnico.sigla}): ${criterioTecnico}.\n${tipos.simplificado.nome} (${tipos.simplificado.sigla}): ${criterioSimplificado}.${multiplas ? '\nBasta uma estrutura acima do limite para o projeto ser técnico.' : ''}`
   return (
     <div className={`mb-6 border border-solid rounded-lg py-4 px-5 flex items-center justify-between gap-4 ${tecnico ? 'border-red-border bg-red-dim' : 'border-border bg-surface'}`}>
       <div className="flex items-center gap-3 min-w-0">
@@ -39,6 +45,7 @@ export default function TipoProjetoBox() {
           <Icon name="file" size={18}/>
         </span>
         <span className="text-[14px] font-semibold text-ink">Tipo de projeto</span>
+        <InfoTip side="bottom" align="start" text={explicacao}/>
       </div>
       <span className={`text-[16px] font-semibold text-right ${tecnico ? 'text-red' : 'text-ink'}`}>{tipos[tipo].nome} ({tipos[tipo].sigla})</span>
     </div>
