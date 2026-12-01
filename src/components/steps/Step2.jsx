@@ -42,6 +42,27 @@ function EstruturaModal({ est, index, dispatch, onClose }) {
   const somaPavs = Math.round(pavsEst.reduce((t, p) => t + (parseFloat(p.area) || 0), 0) * 100) / 100
   const set = f => e => dispatch({ type:'SET_ESTRUTURA_FIELD', id: est.id, field: f, value: e.target.value })
 
+  // A área construída total da estrutura sai da soma das áreas dos pavimentos
+  // (sem digitar duas vezes). O switch "Somar dos pavimentos" liga por padrão
+  // quando o total ainda está vazio ou já bate com a soma; desligado, o total
+  // é digitado à mão (ex.: só se conhece o total). Com um único pavimento o
+  // total e a área do pavimento são o mesmo número.
+  const unicoPav = pavsEst.length === 1
+  const [areaAuto, setAreaAuto] = useState(() => {
+    const total = parseFloat(est.areaTotal) || 0
+    return !total || (somaPavs > 0 && Math.abs(total - somaPavs) < 0.005)
+  })
+  const somar = areaAuto && !unicoPav
+  useEffect(() => {
+    if (somar && somaPavs > 0 && est.areaTotal !== String(somaPavs)) {
+      dispatch({ type:'SET_ESTRUTURA_FIELD', id: est.id, field:'areaTotal', value: String(somaPavs) })
+    }
+  }, [somar, somaPavs])
+  const setAreaTotal = e => {
+    set('areaTotal')(e)
+    if (unicoPav) dispatch({ type:'UPDATE_PAV', id: pavsEst[0].id, changes:{ area: e.target.value } })
+  }
+
   const nPav   = parseInt(est.nPavimentos) || 1
   const sub    = parseInt(est.nSubsolos)   || 0
 
@@ -114,57 +135,65 @@ function EstruturaModal({ est, index, dispatch, onClose }) {
 
         {/* Body */}
         <div className="flex-1 overflow-y-auto py-5 px-[22px]">
-          <div className="mb-3.5">
-            <div className="text-[10px] font-medium text-ink-faint uppercase tracking-[.06em] mb-2">Dimensoes</div>
+          {/* Pavimentos: quantidade, área de cada um e total */}
+          <div className="mb-6">
+            <div className="text-[10px] font-medium text-ink-faint uppercase tracking-[.06em] mb-2">Pavimentos</div>
             <div className="g2 mb-3">
-              <div className="fg"><label>Area construida total (m2) <Obrigatorio id={`${est.id}.areaTotal`}/></label><InputNumero value={est.areaTotal} onChange={set('areaTotal')}/></div>
-              <div className="fg">
-                <label>Altura total (m) <InfoTip text="medida entre o nível do solo ao ponto mais alto da edificação"/></label>
-                <InputNumero step="0.1" value={est.altura} onChange={set('altura')}/>
-              </div>
-
-            </div>
-            <div className="g2">
               <div className="fg"><label>No de pavimentos acima do solo <Obrigatorio id={`${est.id}.nPavimentos`}/></label><InputNumero min="1" max="50" value={est.nPavimentos} onChange={handleNPav}/></div>
               <div className="fg"><label>No de subsolos</label><InputNumero min="0" value={est.nSubsolos} onChange={handleNSub}/></div>
             </div>
-            {(sub > 0 || nPav > 1) && (
-              <div className="g2 mt-3">
-                {sub > 0 && (
-                  <div className="fg">
-                    <label>Profundidade do subsolo (m) <Obrigatorio id={`${est.id}.profundidadeSubsolo`}/><InfoTip text="medida entre o piso de descarga da edificação ao piso do subsolo"/></label>
-                    <InputNumero step="0.1" min="0" value={est.profundidadeSubsolo ?? ''} onChange={handleProfundidade}/>
-                  </div>
-                )}
-                {nPav > 1 && (
-                  <div className="fg">
-                    <label>Altura piso a piso (m) <Obrigatorio id={`${est.id}.alturaEdificacao`}/><InfoTip text="medida entre o nível do piso de descarga ao piso do último pavimento"/></label>
-                    <InputNumero step="0.1" min="0" value={est.alturaEdificacao ?? ''} onChange={handleAlturaEdificacao}/>
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
 
-          {pavsEst.length > 0 && (
-            <div className="mt-6">
-              <div className="text-[11px] font-medium text-ink-faint uppercase tracking-[.08em] mb-3 pb-2 border-b border-solid border-border">Área por pavimento</div>
-              <div className="flex flex-col gap-2">
+            {!unicoPav && pavsEst.length > 0 && (
+              <div className="border border-solid border-border rounded-md divide-y divide-solid divide-border mb-3">
                 {pavsEst.map(p => (
-                  <div key={p.id} className="grid grid-cols-[minmax(0,1fr)_180px] items-center gap-3">
+                  <div key={p.id} className="grid grid-cols-[minmax(0,1fr)_190px] items-center gap-3 py-2 px-3">
                     <span className="flex items-center gap-2 text-[13px] text-ink-muted min-w-0 truncate"><Icon name="stair" size={13} className="text-ink-faint shrink-0"/>{p.label}</span>
-                    <div className="fg [&_input]:text-right">
+                    <div className="fg [&_input]:text-right [&_input]:h-9">
                       <InputNumero value={p.area} onChange={e => dispatch({ type:'UPDATE_PAV', id: p.id, changes:{ area: e.target.value } })} aria-label={`Área do ${p.label} (m²)`}/>
                     </div>
                   </div>
                 ))}
               </div>
-              <div className="flex items-center justify-between mt-3 pt-3 border-t border-solid border-border text-[12px]">
-                <span className="text-ink-muted">Soma dos pavimentos</span>
-                <span className="font-semibold text-ink tabular-nums">{somaPavs > 0 ? fmtUn(somaPavs, 'm²') : '—'}</span>
-              </div>
+            )}
+
+            <div className="fg">
+              <label className="flex items-center gap-3 !flex-nowrap whitespace-nowrap">
+                <span>Area construida total (m2) <Obrigatorio id={`${est.id}.areaTotal`}/></span>
+                {!unicoPav && (
+                  <span className="ml-auto flex items-center gap-1.5 shrink-0">
+                    <span className="text-[10px] text-ink-faint normal-case font-normal whitespace-nowrap">Somar dos pavimentos</span>
+                    <SwitchToggle checked={areaAuto} onChange={setAreaAuto}/>
+                  </span>
+                )}
+              </label>
+              <InputNumero value={est.areaTotal} onChange={setAreaTotal} readOnly={somar && somaPavs > 0}
+                className={somar && somaPavs > 0 ? 'opacity-70 cursor-not-allowed' : ''}
+                title={somar && somaPavs > 0 ? 'Soma das áreas dos pavimentos — desligue o switch para digitar manualmente' : undefined}/>
             </div>
-          )}
+          </div>
+
+          {/* Alturas */}
+          <div>
+            <div className="text-[10px] font-medium text-ink-faint uppercase tracking-[.06em] mb-2">Alturas</div>
+            <div className="g2">
+              <div className="fg">
+                <label>Altura total (m) <InfoTip text="medida entre o nível do solo ao ponto mais alto da edificação"/></label>
+                <InputNumero step="0.1" value={est.altura} onChange={set('altura')}/>
+              </div>
+              {sub > 0 && (
+                <div className="fg">
+                  <label>Profundidade do subsolo (m) <Obrigatorio id={`${est.id}.profundidadeSubsolo`}/><InfoTip text="medida entre o piso de descarga da edificação ao piso do subsolo"/></label>
+                  <InputNumero step="0.1" min="0" value={est.profundidadeSubsolo ?? ''} onChange={handleProfundidade}/>
+                </div>
+              )}
+              {nPav > 1 && (
+                <div className="fg">
+                  <label>Altura piso a piso (m) <Obrigatorio id={`${est.id}.alturaEdificacao`}/><InfoTip text="medida entre o nível do piso de descarga ao piso do último pavimento"/></label>
+                  <InputNumero step="0.1" min="0" value={est.alturaEdificacao ?? ''} onChange={handleAlturaEdificacao}/>
+                </div>
+              )}
+            </div>
+          </div>
         </div>
 
         {/* Footer */}
