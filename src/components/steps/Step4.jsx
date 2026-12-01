@@ -468,20 +468,21 @@ function PavModal({ pav, onClose }) {
 // card abre o popup, onde ficam classificação, CNAE e carga.
 const TOM_CARGA = q => (q <= 300 ? 'green' : q <= 1200 ? 'amber' : 'red')
 
-function OcupacaoLinha({ papel, texto, divisao, carga }) {
+// Divisão e carga usam a cor do risco da carga de incêndio; sem carga
+// resolvida na linha, seguem o risco da estrutura (`tomPadrao`).
+function OcupacaoLinha({ papel, texto, divisao, carga, tomPadrao }) {
+  const tom = carga ? TOM_CARGA(carga) : (tomPadrao || 'neutral')
   return (
     <div className="py-1 px-1 grid grid-cols-[112px_minmax(0,1fr)_auto_auto] items-center gap-3 max-[760px]:grid-cols-[112px_minmax(0,1fr)_auto]">
       <span className="text-center text-[13px] font-bold text-ink rounded-full px-3 py-1.5 bg-surface-2">{papel === 'principal' ? 'Principal' : 'Secundária'}</span>
       <div className="min-w-0 truncate text-[13px] text-ink-muted" title={texto}>{texto}</div>
-      <Chip tone={papel === 'principal' ? 'red' : 'amber'}>{divisao}</Chip>
-      {carga
-        ? <Chip tone={TOM_CARGA(carga)}>{fmtNum(carga, 0)} MJ/m²</Chip>
-        : <Chip>— MJ/m²</Chip>}
+      <Chip tone={tom}>{divisao}</Chip>
+      <Chip tone={tom}>{carga ? fmtNum(carga, 0) : '—'} MJ/m²</Chip>
     </div>
   )
 }
 
-function PavCard({ pav, classificacao, onOpen, cargaDe }) {
+function PavCard({ pav, classificacao, onOpen, cargaDe, tomPadrao }) {
   const { ocupacoes, temCNAE, cnaesDiv } = useNorma()
   const divisoes = ocupacoes[pav.grupo]?.divisoes || {}
   const divLabel = divisoes[pav.divisao] || pav.divisao || '—'
@@ -505,14 +506,14 @@ function PavCard({ pav, classificacao, onOpen, cargaDe }) {
 
       <div className="flex flex-col gap-1.5 px-3 pb-3">
         {configured ? (
-          <OcupacaoLinha papel="principal" divisao={pav.divisao} carga={cargaDe(pav.divisao)}
+          <OcupacaoLinha papel="principal" divisao={pav.divisao} carga={cargaDe(pav.divisao)} tomPadrao={tomPadrao}
             texto={pav.cnae ? `${pav.cnae}: ${cnaeDesc || 'Atividade sem descrição'}` : divLabel}/>
         ) : (
           <div className="border border-dashed border-border-2 rounded-md bg-bg py-3 px-3.5 text-[13px] text-ink-faint">Clique para classificar</div>
         )}
         {acessSecundarias.map((a, i) => {
           const desc = (a.cnae ? (a.cnaeDesc || cnaesDiv(a.divisao)[a.cnae]?.descricao || '') : '') || (ocupacoes[a.divisao?.charAt(0)]?.divisoes || {})[a.divisao] || a.divisao
-          return <OcupacaoLinha key={i} papel="secundaria" divisao={a.divisao} carga={cargaDe(a.divisao)} texto={a.cnae ? `${a.cnae}: ${desc}` : desc}/>
+          return <OcupacaoLinha key={i} papel="secundaria" divisao={a.divisao} carga={cargaDe(a.divisao)} tomPadrao={tomPadrao} texto={a.cnae ? `${a.cnae}: ${desc}` : desc}/>
         })}
       </div>
     </div>
@@ -661,15 +662,16 @@ export default function Step4({ step, totalSteps }) {
             const pavsEst = state.pavimentos.filter(p => p.estruturaId === est.id)
             if (!pavsEst.length) return null
             const classificacaoEst = classificarPavimentos(pavsEst, est.areaTotal)
+            const dadosEst = estruturasDivs.find(x => x.est.id === est.id)
+            const cargaDe = code => dadosEst ? cargaDaDivisao(dadosEst.divMap, state.cargaState[est.id] || {}, code, cnaesDiv) : null
+            const maxQ = (dadosEst?.keys || []).reduce((m, c) => Math.max(m, cargaDe(c) || 0), 0)
+            const tomPadrao = maxQ > 0 ? (maxQ <= 300 ? 'green' : maxQ <= 1200 ? 'amber' : 'red') : 'neutral'
             return (
               <EstruturaSection key={est.id} titulo={est.nome} extra={<EstruturaHeaderInfo estrutura={est} mostrar={['area', 'risco', 'ocupacao']}/> }>
                 <div>
                   {pavsEst.map(pav => (
                     <PavCard key={pav.id} pav={pav} classificacao={classificacaoEst} onOpen={() => setOpenId(pav.id)}
-                      cargaDe={code => {
-                        const d = estruturasDivs.find(x => x.est.id === est.id)
-                        return d ? cargaDaDivisao(d.divMap, state.cargaState[est.id] || {}, code, cnaesDiv) : null
-                      }}/>
+                      cargaDe={cargaDe} tomPadrao={tomPadrao}/>
                   ))}
                 </div>
               </EstruturaSection>
