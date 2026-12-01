@@ -466,16 +466,12 @@ function PavModal({ pav, onClose }) {
 // Uma linha por ocupação (principal e secundárias; as subsidiárias ficam só
 // no popup): papel, atividade (CNAE), divisão e carga de incêndio. Clicar no
 // card abre o popup, onde ficam classificação, CNAE e carga.
-const TOM_PAPEL = {
-  principal:  'text-green border-green-border bg-green-dim',
-  secundaria: 'text-amber border-amber-border bg-amber-dim',
-}
 const TOM_CARGA = q => (q <= 300 ? 'green' : q <= 1200 ? 'amber' : 'red')
 
 function OcupacaoLinha({ papel, texto, divisao, carga }) {
   return (
-    <div className="border border-solid border-border rounded-md bg-bg py-2 px-3 grid grid-cols-[104px_minmax(0,1fr)_auto_auto] items-center gap-3 max-[760px]:grid-cols-[104px_minmax(0,1fr)_auto]">
-      <span className={`text-center text-[12px] font-semibold rounded-full px-3 py-1 border border-solid ${TOM_PAPEL[papel]}`}>{papel === 'principal' ? 'Principal' : 'Secundária'}</span>
+    <div className="py-1 px-1 grid grid-cols-[112px_minmax(0,1fr)_auto_auto] items-center gap-3 max-[760px]:grid-cols-[112px_minmax(0,1fr)_auto]">
+      <span className="text-center text-[13px] font-bold text-ink rounded-full px-3 py-1.5 bg-surface-2">{papel === 'principal' ? 'Principal' : 'Secundária'}</span>
       <div className="min-w-0 truncate text-[13px] text-ink-muted" title={texto}>{texto}</div>
       <Chip tone={papel === 'principal' ? 'red' : 'amber'}>{divisao}</Chip>
       {carga
@@ -668,7 +664,6 @@ export default function Step4({ step, totalSteps }) {
             return (
               <EstruturaSection key={est.id} titulo={est.nome} extra={<EstruturaHeaderInfo estrutura={est} mostrar={['area', 'risco', 'ocupacao']}/> }>
                 <div>
-                  <div className={blockTitle}>Pavimentos</div>
                   {pavsEst.map(pav => (
                     <PavCard key={pav.id} pav={pav} classificacao={classificacaoEst} onOpen={() => setOpenId(pav.id)}
                       cargaDe={code => {
