@@ -21,7 +21,7 @@ function NavItem({ pageKey, icon, iconNode, label, hoverLabel, onClick, activePa
         collapsed ? 'py-2.5 px-0 justify-center' : 'py-2.5 px-5 justify-start',
         active
           ? 'text-white font-medium bg-[rgba(204,26,50,.18)] border-l-red'
-          : 'text-[#b0b0b9] font-normal bg-transparent border-l-transparent hover:bg-[#1a1a20] hover:text-white',
+          : `text-[#b0b0b9] font-normal bg-transparent border-l-transparent hover:text-white ${auto ? '' : 'hover:bg-[#1a1a20]'}`,
         active && collapsed ? 'border-r-2 border-r-solid border-r-red' : '',
         auto ? 'btn-auto' : '',
       ].filter(Boolean).join(' ')}
