@@ -8,6 +8,7 @@ import Icon from '../ui/Icon'
 import EstruturaSection from '../ui/EstruturaSection'
 import EstruturaHeaderInfo, { Chip } from '../ui/EstruturaHeaderInfo'
 import InfoTip from '../ui/InfoTip'
+import { useSaidaModal } from '../../hooks/useSaidaModal'
 import { fmtUn, fmtNum } from '../../utils/numero'
 import { classificarPavimentos } from '../../utils/classificacao'
 import ExtensaoConfig from '../../estados/ExtensaoConfig'
@@ -328,6 +329,7 @@ function AcessRow({ pav, acess, index, usadas, classificacao }) {
 
 // ── Modal de classificação do pavimento ───────────────────────────────
 function PavModal({ pav, onClose }) {
+  const { saindo, fechar } = useSaidaModal(onClose)
   const { state, dispatch } = useProjeto()
   const { ocupacoes, grupos } = useNorma()
   const estrutura = state.estruturas.find(e => e.id === pav.estruturaId)
@@ -355,12 +357,12 @@ function PavModal({ pav, onClose }) {
 
   return (
     <div
-      className="fixed inset-0 z-[500] bg-black/65 backdrop-blur-sm flex items-center justify-center"
-      onClick={onClose}
+      className={`modal-fundo ${saindo ? 'saindo' : ''} fixed inset-0 z-[500] bg-black/65 backdrop-blur-sm flex items-center justify-center`}
+      onClick={fechar}
     >
       <div
         onClick={e => e.stopPropagation()}
-        className="bg-surface border border-solid border-border rounded-lg w-[760px] max-w-[96vw] h-[min(760px,92vh)] flex flex-col overflow-hidden shadow-[0_24px_64px_rgba(0,0,0,.55)]"
+        className="modal-caixa bg-surface border border-solid border-border rounded-lg w-[760px] max-w-[96vw] h-[min(760px,92vh)] flex flex-col overflow-hidden shadow-[0_24px_64px_rgba(0,0,0,.55)]"
       >
         {/* Header */}
         <div className="flex items-center justify-between gap-4 py-[18px] px-[24px] border-b border-solid border-border shrink-0">
@@ -384,7 +386,7 @@ function PavModal({ pav, onClose }) {
                 <InfoTip side="bottom" align="end" text="Copia esta classificação do térreo para todos os outros pavimentos desta estrutura."/>
               </button>
             )}
-            <button className="btn-ghost p-1.5" onClick={onClose} aria-label="Fechar">
+            <button className="btn-ghost p-1.5" onClick={fechar} aria-label="Fechar">
               <Icon name="x" size={14}/>
             </button>
           </div>
@@ -448,7 +450,7 @@ function PavModal({ pav, onClose }) {
 
         {/* Footer */}
         <div className="py-3.5 px-[24px] border-t border-solid border-border flex justify-end shrink-0">
-          <button className="btn-primary" onClick={onClose}>Concluir</button>
+          <button className="btn-primary" onClick={fechar}>Concluir</button>
         </div>
       </div>
     </div>

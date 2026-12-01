@@ -534,3 +534,15 @@
    sem o registro, o navegador não consegue fazer a transição do degradê. */
 @property --auto-a{syntax:'<number>';inherits:false;initial-value:.3}
 @property --auto-s{syntax:'<percentage>';inherits:false;initial-value:72%}
+
+/* Popups (modais de estrutura e de classificação): entram subindo de baixo e
+   saem subindo para cima, com fade — ver hooks/useSaidaModal.js. */
+@keyframes modal-fundo-entra{from{opacity:0}to{opacity:1}}
+@keyframes modal-fundo-sai{from{opacity:1}to{opacity:0}}
+@keyframes modal-caixa-entra{from{opacity:0;transform:translateY(48px)}to{opacity:1;transform:none}}
+@keyframes modal-caixa-sai{from{opacity:1;transform:none}to{opacity:0;transform:translateY(-48px)}}
+.modal-fundo{animation:modal-fundo-entra .22s ease-out both}
+.modal-fundo.saindo{animation:modal-fundo-sai .2s ease-in both}
+.modal-caixa{animation:modal-caixa-entra .34s cubic-bezier(.22,1,.36,1) both}
+.modal-fundo.saindo .modal-caixa{animation:modal-caixa-sai .2s ease-in both}
+@media(prefers-reduced-motion:reduce){.modal-fundo,.modal-caixa,.modal-fundo.saindo,.modal-fundo.saindo .modal-caixa{animation:none}}

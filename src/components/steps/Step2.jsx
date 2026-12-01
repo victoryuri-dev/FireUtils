@@ -10,6 +10,7 @@ import Icon from '../ui/Icon'
 import FormSection from '../ui/FormSection'
 import SwitchToggle from '../ui/SwitchToggle'
 import InfoTip from '../ui/InfoTip'
+import { useSaidaModal } from '../../hooks/useSaidaModal'
 import InputNumero from '../ui/InputNumero'
 import { Chip } from '../ui/EstruturaHeaderInfo'
 import { fmtUn } from '../../utils/numero'
@@ -61,6 +62,7 @@ function Contador({ value, onChange, min = 0, max = 50, rotulo }) {
 // ── Modal de edicao de uma Estrutura (torre/bloco) ─────────────────────
 function EstruturaModal({ est, index, dispatch, onClose }) {
   const { state } = useProjeto()
+  const { saindo, fechar } = useSaidaModal(onClose)
   // Pavimentos desta estrutura, do mais alto ao subsolo mais profundo.
   const pavsEst = state.pavimentos.filter(p => p.estruturaId === est.id).slice().reverse()
   const somaPavs = Math.round(pavsEst.reduce((t, p) => t + (parseFloat(p.area) || 0), 0) * 100) / 100
@@ -127,12 +129,12 @@ function EstruturaModal({ est, index, dispatch, onClose }) {
 
   return (
     <div
-      className="fixed inset-0 z-[500] bg-black/65 backdrop-blur-sm flex items-center justify-center"
-      onClick={onClose}
+      className={`modal-fundo ${saindo ? 'saindo' : ''} fixed inset-0 z-[500] bg-black/65 backdrop-blur-sm flex items-center justify-center`}
+      onClick={fechar}
     >
       <div
         onClick={e => e.stopPropagation()}
-        className="bg-surface border border-solid border-border rounded-lg w-[560px] max-w-[96vw] max-h-[92vh] flex flex-col overflow-hidden shadow-[0_24px_64px_rgba(0,0,0,.55)]"
+        className="modal-caixa bg-surface border border-solid border-border rounded-lg w-[560px] max-w-[96vw] max-h-[92vh] flex flex-col overflow-hidden shadow-[0_24px_64px_rgba(0,0,0,.55)]"
       >
         {/* Header */}
         <div className="flex items-center justify-between gap-3 py-[18px] px-[22px] border-b border-solid border-border shrink-0">
@@ -142,7 +144,7 @@ function EstruturaModal({ est, index, dispatch, onClose }) {
               textClassName="font-heading text-base font-bold text-ink truncate"/>
             <Obrigatorio id={`${est.id}.nome`}/>
           </div>
-          <button className="btn-ghost p-1.5 shrink-0" onClick={onClose}>
+          <button className="btn-ghost p-1.5 shrink-0" onClick={fechar}>
             <Icon name="x" size={14}/>
           </button>
         </div>
@@ -203,7 +205,7 @@ function EstruturaModal({ est, index, dispatch, onClose }) {
 
         {/* Footer */}
         <div className="py-3.5 px-[22px] border-t border-solid border-border flex justify-end shrink-0">
-          <button className="btn-primary" onClick={onClose}>Concluir</button>
+          <button className="btn-primary" onClick={fechar}>Concluir</button>
         </div>
       </div>
     </div>
