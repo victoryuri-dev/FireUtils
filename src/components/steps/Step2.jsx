@@ -11,6 +11,7 @@ import Icon from '../ui/Icon'
 import FormSection from '../ui/FormSection'
 import SwitchToggle from '../ui/SwitchToggle'
 import InfoTip from '../ui/InfoTip'
+import CampoArea from '../ui/CampoArea'
 import { Chip } from '../ui/EstruturaHeaderInfo'
 import { fmtUn } from '../../utils/numero'
 import ExtensaoConfig from '../../estados/ExtensaoConfig'
@@ -235,7 +236,9 @@ export default function Step2({ step, totalSteps }) {
 
   // Soma das areas construidas de cada estrutura — usada como valor da area
   // construida total quando o switch "somar das estruturas" esta ligado.
-  const somaEstruturas = state.estruturas.reduce((s, e) => s + (parseFloat(e.areaTotal) || 0), 0)
+  // Arredonda a 2 casas: a soma de decimais em ponto flutuante gerava valores
+  // como 5939,570000000001.
+  const somaEstruturas = Math.round(state.estruturas.reduce((s, e) => s + (parseFloat(e.areaTotal) || 0), 0) * 100) / 100
   const somaEstruturasStr = somaEstruturas ? String(somaEstruturas) : ''
 
   // O switch nao e persistido (o projeto so guarda o valor final de
@@ -343,27 +346,27 @@ export default function Step2({ step, totalSteps }) {
           return (
             <div className={`grid grid-cols-1 gap-3 ${colunas}`}>
               {!semTerreno && (
-                <div className="fg"><label>Area do terreno (m2) <Obrigatorio id="areaTerreno"/></label><input type="number" value={state.areaTerreno} onChange={set('areaTerreno')}/></div>
+                <div className="fg"><label className="min-h-[26px] items-center">Area do terreno (m2) <Obrigatorio id="areaTerreno"/></label><CampoArea value={state.areaTerreno} onChange={v => set('areaTerreno')({ target: { value: v } })} placeholder="000.000.000,00"/></div>
               )}
               <div className="fg">
-                <label className="flex items-center gap-3 whitespace-nowrap">
+                <label className="flex items-center gap-3 whitespace-nowrap !flex-nowrap min-h-[26px]">
                   <span>Area construida total (m2) <Obrigatorio id="areaConstruidaTotal"/></span>
                   <span className="ml-auto flex items-center gap-1.5 shrink-0">
                     <span className="text-[10px] text-ink-faint normal-case font-normal whitespace-nowrap">Somar das estruturas</span>
                     <SwitchToggle checked={areaAuto} onChange={setAreaAuto}/>
                   </span>
                 </label>
-                <input
-                  type="number"
+                <CampoArea
                   value={areaAuto ? somaEstruturasStr : state.areaConstruidaTotal}
-                  onChange={set('areaConstruidaTotal')}
+                  onChange={v => set('areaConstruidaTotal')({ target: { value: v } })}
+                  placeholder="000.000.000,00"
                   readOnly={areaAuto}
                   className={areaAuto ? 'opacity-70 cursor-not-allowed' : ''}
                   title={areaAuto ? 'Somada automaticamente das estruturas — desligue o switch pra editar manualmente' : undefined}
                 />
               </div>
               {comComplementar && (
-                <div className="fg"><label>Area complementar (m2) <Obrigatorio id="areaComplementar"/></label><input type="number" value={state.areaComplementar} onChange={set('areaComplementar')} placeholder="Area de risco nao habitavel"/></div>
+                <div className="fg"><label className="min-h-[26px] items-center">Area complementar (m2) <Obrigatorio id="areaComplementar"/></label><CampoArea value={state.areaComplementar} onChange={v => set('areaComplementar')({ target: { value: v } })} placeholder="000.000.000,00"/></div>
               )}
             </div>
           )
