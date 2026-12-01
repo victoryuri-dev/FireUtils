@@ -4,24 +4,17 @@ import Icon from '../ui/Icon'
 import logoFullDark from '../../assets/logo-fireutils-dark.svg'
 import { SISTEMAS } from '../../data/sistemasMenu'
 import { useProjeto } from '../../context/ProjetoContext'
-import { useAuditoria } from '../../context/AuditoriaContext'
-import { statusMedida } from '../../utils/statusMedida'
 import { ehProjetoHidrantes } from '../../data/hidrantesRapido'
 
 // Lista completa de sistemas — mesma ordem do Step7
 
-const STATUS_MEDIDA = {
-  concluida: { cor: '#2fbf8a', texto: 'Concluída' },
-  andamento: { cor: '#f2b84b', texto: 'Em andamento' },
-}
-
-function NavItem({ pageKey, icon, label, onClick, activePage, collapsed, onNavigate, status }) {
+function NavItem({ pageKey, icon, label, onClick, activePage, collapsed, onNavigate }) {
   const active = activePage === pageKey
   return (
     <button
       type="button"
       onClick={onClick || (() => onNavigate(pageKey))}
-      title={collapsed ? (status ? `${label} — ${STATUS_MEDIDA[status].texto}` : label) : undefined}
+      title={collapsed ? label : undefined}
       className={[
         'relative w-full flex items-center gap-2.5 cursor-pointer whitespace-nowrap transition-[background-color,color] duration-100 text-[13px] border-l-2 border-y-0 border-r-0 border-solid',
         collapsed ? 'py-2.5 px-0 justify-center' : 'py-2.5 px-5 justify-start',
@@ -33,15 +26,6 @@ function NavItem({ pageKey, icon, label, onClick, activePage, collapsed, onNavig
     >
       <Icon name={icon} size={18} className="shrink-0"/>
       {!collapsed && <span className="overflow-hidden text-ellipsis">{label}</span>}
-      {status && (
-        <span
-          role="img"
-          aria-label={STATUS_MEDIDA[status].texto}
-          title={STATUS_MEDIDA[status].texto}
-          className={`shrink-0 w-1.5 h-1.5 rounded-full ${collapsed ? 'absolute top-1.5 right-2.5' : 'ml-auto'}`}
-          style={{ background: STATUS_MEDIDA[status].cor }}
-        />
-      )}
     </button>
   )
 }
@@ -61,9 +45,8 @@ function salvarMenuRecolhido(valor) {
 }
 
 export default function ProjectAside({ activePage, onNavigate }) {
-  const { sistemas, porEstrutura } = useMedidasObrigatorias()
+  const { sistemas } = useMedidasObrigatorias()
   const { state } = useProjeto()
-  const { pendencias } = useAuditoria()
   // Telas estreitas sempre abrem recolhidas (sem sobrescrever a preferência salva);
   // nas demais vale a última escolha do usuário.
   const [col, setCol] = useState(() => window.matchMedia('(max-width: 720px)').matches || lerMenuRecolhido())
@@ -83,15 +66,13 @@ export default function ProjectAside({ activePage, onNavigate }) {
 
   const itemProps = { activePage, collapsed: col, onNavigate }
 
-  // "Dimensionamento de hidrantes": menu só com as etapas do sistema. Status
-  // no mesmo critério das etapas do projeto completo (HidrantesPage).
+  // "Dimensionamento de hidrantes": menu só com as etapas do sistema.
   const soHidrantes = ehProjetoHidrantes(state)
-  const h = state.hidrantes || {}
   const itensHidrantes = [
-    { key: 'config',           icon: 'hidranteMedida',   label: 'Classificação do sistema', status: h.tipo ? 'concluida' : undefined },
-    { key: 'dimensionamento',  icon: 'drop',             label: 'Dimensionamento',          status: h.dimensionamento ? 'concluida' : undefined },
-    { key: 'bomba',            icon: 'spray',            label: 'Bombas de incêndio',       status: h.bombaEficiencia && h.bombaPotenciaAdotada ? 'concluida' : h.dimensionamento ? 'andamento' : undefined },
-    { key: 'memorial-calculo', icon: 'documentosMedida', label: 'Memorial de cálculo',      status: undefined },
+    { key: 'config',           icon: 'hidranteMedida',   label: 'Classificação do sistema' },
+    { key: 'dimensionamento',  icon: 'drop',             label: 'Dimensionamento' },
+    { key: 'bomba',            icon: 'spray',            label: 'Bombas de incêndio' },
+    { key: 'memorial-calculo', icon: 'documentosMedida', label: 'Memorial de cálculo' },
   ]
 
   return (
@@ -127,7 +108,7 @@ export default function ProjectAside({ activePage, onNavigate }) {
       {soHidrantes ? (
         <div className="flex-1 overflow-y-auto py-1.5">
           <SectionLabel text="Sistema de hidrantes" collapsed={col}/>
-          {itensHidrantes.map(i => <NavItem key={i.key} pageKey={i.key} icon={i.icon} label={i.label} status={i.status} {...itemProps}/>)}
+          {itensHidrantes.map(i => <NavItem key={i.key} pageKey={i.key} icon={i.icon} label={i.label} {...itemProps}/>)}
         </div>
       ) : (<>
       {/* Navegação principal */}
@@ -142,7 +123,7 @@ export default function ProjectAside({ activePage, onNavigate }) {
           <>
             <SectionLabel text="Medidas de segurança" collapsed={col}/>
             {enabledSystems.map(s => (
-              <NavItem key={s.key} pageKey={`medida-${s.key}`} icon={s.icon} label={s.label} status={statusMedida(s.key, { state, porEstrutura, pendencias })} {...itemProps}/>
+              <NavItem key={s.key} pageKey={`medida-${s.key}`} icon={s.icon} label={s.label} {...itemProps}/>
             ))}
           </>
         )}
