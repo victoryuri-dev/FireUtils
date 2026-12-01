@@ -460,7 +460,7 @@ export default function SaidaEmergenciaPage({ extra = null }) {
             Nenhum pavimento configurado. Cadastre os pavimentos da edificação na Etapa 2 (Edificação).
           </div>
         ) : (
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-col">
             {porEstrutura.filter(g => g.dadosPav.length > 0).map(({ estrutura, dadosPav: dadosDaEstrutura }) => {
               // Ambiente sem acesso atribuído = acesso direto à área de relativa
               // segurança, não é pendência (ver FluxogramaSaidas/memorial).
