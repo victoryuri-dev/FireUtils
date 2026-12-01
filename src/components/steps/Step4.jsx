@@ -163,10 +163,10 @@ export function CnaeBusca({ auditPrefix, divisao, value, descValue, onSelect, on
 // nenhuma divisão da norma) e, só quando o principal não bateu, um segundo
 // botão com o primeiro CNAE secundário que bateu (preenche grupo, divisão
 // e CNAE de uma vez).
-function BuscaCnaePorCnpj({ pav, dispatch }) {
-  const { state } = useProjeto()
-  const { buscar, limpar, loading, error, resultado } = useCnaeCnpjLookup()
-  const cnpjDigits = (state.respCNPJ || '').replace(/\D/g, '')
+// O botão "Preencher do CNPJ" fica no cabeçalho do popup (PavModal); aqui só o
+// resultado da busca (carregando, erro ou candidatos).
+function BuscaCnaePorCnpj({ pav, dispatch, lookup }) {
+  const { limpar, loading, error, resultado } = lookup
 
   const aplicar = (opcao) => {
     if (!opcao) return
@@ -181,17 +181,7 @@ function BuscaCnaePorCnpj({ pav, dispatch }) {
     limpar()
   }
 
-  if (!resultado && !loading && !error) {
-    // Sem CNPJ válido na Etapa 1 não há o que buscar: o atalho nem aparece.
-    if (cnpjDigits.length !== 14) return null
-    return (
-      <div className="mb-5">
-        <button type="button" className="btn-ghost btn-auto" onClick={() => buscar(state.respCNPJ)}>
-          <Icon name="search" size={12}/> Preencher do CNPJ
-        </button>
-      </div>
-    )
-  }
+  if (!resultado && !loading && !error) return null
 
   if (loading) {
     return <div className="text-xs text-ink-faint mb-5">Buscando CNAE pelo CNPJ do projeto...</div>
@@ -359,6 +349,9 @@ function PavModal({ pav, onClose }) {
   }
 
   const usadas = new Set([pav.divisao, ...pav.acess.map(a => a.divisao)])
+  const lookup = useCnaeCnpjLookup()
+  // Sem CNPJ válido na Etapa 1 não há o que buscar: o atalho nem aparece.
+  const temCnpj = (state.respCNPJ || '').replace(/\D/g, '').length === 14
 
   return (
     <div
@@ -378,14 +371,18 @@ function PavModal({ pav, onClose }) {
             <div className="text-[12px] text-ink-faint mt-1 truncate">{estrutura?.nome || 'Estrutura'}</div>
           </div>
           <div className="flex gap-2 items-center shrink-0">
+            {temCnpj && (
+              <button type="button" className="btn-ghost btn-auto text-[12px]" disabled={lookup.loading} onClick={() => lookup.buscar(state.respCNPJ)}>
+                <Icon name="search" size={12}/> {lookup.loading ? 'Buscando…' : 'Preencher do CNPJ'}
+                <InfoTip side="bottom" align="end" text="Busca o CNAE da empresa pelo CNPJ do responsável pelo uso (Etapa 1) e deixa você escolher qual preencher neste pavimento."/>
+              </button>
+            )}
             {pav.tipo === 'terreo' && (
-              <>
-                <button className="btn-ghost text-[12px]"
-                  onClick={() => dispatch({ type:'REPLICATE_TERREO', estruturaId: pav.estruturaId })}>
-                  <Icon name="check" size={12}/> Repetir para todos
-                </button>
+              <button className="btn-ghost text-[12px]"
+                onClick={() => dispatch({ type:'REPLICATE_TERREO', estruturaId: pav.estruturaId })}>
+                <Icon name="check" size={12}/> Repetir para todos
                 <InfoTip side="bottom" align="end" text="Copia esta classificação do térreo para todos os outros pavimentos desta estrutura."/>
-              </>
+              </button>
             )}
             <button className="btn-ghost p-1.5" onClick={onClose} aria-label="Fechar">
               <Icon name="x" size={14}/>
@@ -396,7 +393,7 @@ function PavModal({ pav, onClose }) {
         {/* Body */}
         <div className="flex-1 overflow-y-auto py-6 px-[24px]">
 
-          <BuscaCnaePorCnpj pav={pav} dispatch={dispatch}/>
+          <BuscaCnaePorCnpj pav={pav} dispatch={dispatch} lookup={lookup}/>
 
           {/* Ocupação principal */}
           <div className="flex flex-col gap-3">
