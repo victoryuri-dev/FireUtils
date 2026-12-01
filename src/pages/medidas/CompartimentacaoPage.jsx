@@ -113,6 +113,7 @@ function AreaConsideradaInput({ linha, onChangeArea }) {
   const overrideRaw = linha.overrideAtivo ? linha.area : ''
   return (
     <InputNumero
+      unidade="m²" wrapperClassName="inline-block"
       min="0"
       step="any"
       value={overrideRaw}

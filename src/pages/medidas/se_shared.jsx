@@ -143,10 +143,10 @@ export function AmbienteForm({ initial, onSave, onCancel, seNorma, ocupacoes, la
           </div>
           <div>
             <Label>{inputLabel} <Obrigatorio/></Label>
-            {isArea   && <InputNumero className={inputClass} min="0" placeholder="ex.: 64,5" value={form.area}     onChange={e => setForm(f=>({...f,area:e.target.value}))}     onKeyDown={e=>e.key==='Enter'&&handleSave()}/>}
-            {isFixo   && <InputNumero className={inputClass} min="0" placeholder="ex.: 120"  value={form.assentos} onChange={e => setForm(f=>({...f,assentos:e.target.value}))} onKeyDown={e=>e.key==='Enter'&&handleSave()}/>}
-            {isVagas  && <InputNumero className={inputClass} min="0" placeholder="ex.: 40"   value={form.vagas}     onChange={e => setForm(f=>({...f,vagas:e.target.value}))}     onKeyDown={e=>e.key==='Enter'&&handleSave()}/>}
-            {isManual && <InputNumero className={inputClass} min="0" placeholder="ex.: 8"    value={form.popManual} onChange={e => setForm(f=>({...f,popManual:e.target.value}))} onKeyDown={e=>e.key==='Enter'&&handleSave()}/>}
+            {isArea   && <InputNumero unidade="m²" className={inputClass} min="0" placeholder="ex.: 64,5" value={form.area}     onChange={e => setForm(f=>({...f,area:e.target.value}))}     onKeyDown={e=>e.key==='Enter'&&handleSave()}/>}
+            {isFixo   && <InputNumero unidade="assentos" className={inputClass} min="0" placeholder="ex.: 120"  value={form.assentos} onChange={e => setForm(f=>({...f,assentos:e.target.value}))} onKeyDown={e=>e.key==='Enter'&&handleSave()}/>}
+            {isVagas  && <InputNumero unidade="vagas" className={inputClass} min="0" placeholder="ex.: 40"   value={form.vagas}     onChange={e => setForm(f=>({...f,vagas:e.target.value}))}     onKeyDown={e=>e.key==='Enter'&&handleSave()}/>}
+            {isManual && <InputNumero unidade="pessoas" className={inputClass} min="0" placeholder="ex.: 8"    value={form.popManual} onChange={e => setForm(f=>({...f,popManual:e.target.value}))} onKeyDown={e=>e.key==='Enter'&&handleSave()}/>}
           </div>
         </div>
       )}
@@ -166,7 +166,7 @@ export function AmbienteForm({ initial, onSave, onCancel, seNorma, ocupacoes, la
           </div>
           <div>
             <Label>Comprimento de banco (m) <Obrigatorio/></Label>
-            <InputNumero className={inputClass} min="0" placeholder="ex.: 40" value={form.arquibancadaComprimento}
+            <InputNumero unidade="m" className={inputClass} min="0" placeholder="ex.: 40" value={form.arquibancadaComprimento}
               onChange={e => setForm(f=>({...f,arquibancadaComprimento:e.target.value}))} onKeyDown={e=>e.key==='Enter'&&handleSave()}/>
           </div>
         </div>

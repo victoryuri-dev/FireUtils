@@ -394,7 +394,7 @@ export default function Step2({ step, totalSteps }) {
           return (
             <div className={`grid grid-cols-1 gap-3 ${colunas}`}>
               {!semTerreno && (
-                <div className="fg"><label className="min-h-[26px] items-center">Area do terreno (m2) <Obrigatorio id="areaTerreno"/></label><InputNumero value={state.areaTerreno} onChange={set('areaTerreno')}/></div>
+                <div className="fg"><label className="min-h-[26px] items-center">Area do terreno (m2) <Obrigatorio id="areaTerreno"/></label><InputNumero unidade="m²" value={state.areaTerreno} onChange={set('areaTerreno')}/></div>
               )}
               <div className="fg">
                 <label className="flex items-center gap-3 whitespace-nowrap !flex-nowrap min-h-[26px]">
@@ -405,6 +405,7 @@ export default function Step2({ step, totalSteps }) {
                   </span>
                 </label>
                 <InputNumero
+                  unidade="m²"
                   value={areaAuto ? somaEstruturasStr : state.areaConstruidaTotal}
                   onChange={set('areaConstruidaTotal')}
                   readOnly={areaAuto}
@@ -413,7 +414,7 @@ export default function Step2({ step, totalSteps }) {
                 />
               </div>
               {comComplementar && (
-                <div className="fg"><label className="min-h-[26px] items-center">Area complementar (m2) <Obrigatorio id="areaComplementar"/></label><InputNumero value={state.areaComplementar} onChange={set('areaComplementar')} placeholder="Area de risco nao habitavel"/></div>
+                <div className="fg"><label className="min-h-[26px] items-center">Area complementar (m2) <Obrigatorio id="areaComplementar"/></label><InputNumero unidade="m²" value={state.areaComplementar} onChange={set('areaComplementar')} placeholder="Area de risco nao habitavel"/></div>
               )}
             </div>
           )

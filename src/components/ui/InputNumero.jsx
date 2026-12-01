@@ -31,7 +31,7 @@ function paraValor(texto, { decimais, negativo }) {
 // Quantos caracteres "significativos" (dígitos, vírgula, sinal) há antes da posição.
 const significativos = (texto, pos) => texto.slice(0, pos).replace(/[^\d,-]/g, '').length
 
-export default function InputNumero({ value, onChange, min, max, step, className, inputMode, ...resto }) {
+export default function InputNumero({ value, onChange, min, max, step, className, inputMode, unidade, wrapperClassName = '', style, ...resto }) {
   const ref = useRef(null)
   const caret = useRef(null)
   const decimais = true
@@ -55,8 +55,17 @@ export default function InputNumero({ value, onChange, min, max, step, className
     onChange?.({ target: { value: v, name: el.name }, currentTarget: { value: v, name: el.name }, persist() {} })
   }
 
-  return (
+  const campo = (
     <input ref={ref} type="text" inputMode={inputMode || (decimais ? 'decimal' : 'numeric')} autoComplete="off"
-      className={className} value={texto} onChange={aoDigitar} {...resto}/>
+      className={className} value={texto} onChange={aoDigitar}
+      style={unidade ? { ...style, paddingRight: `${Math.max(2.4, 1.1 + unidade.length * 0.55)}rem` } : style} {...resto}/>
+  )
+  if (!unidade) return campo
+  // Unidade de medida (m, m², MJ/m²…) no fim do campo, dentro dele.
+  return (
+    <div className={`relative ${wrapperClassName}`}>
+      {campo}
+      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] text-ink-faint pointer-events-none select-none">{unidade}</span>
+    </div>
   )
 }

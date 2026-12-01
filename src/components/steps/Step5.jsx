@@ -73,7 +73,7 @@ export function CargaCampos({ est, code, divMap, cargaDaEst, dispatch, cnaesDiv 
       <div className="fg">
         <label>Carga de incêndio (MJ/m²) {porLevantamento && <Obrigatorio id={`${est.id}.carga.${code}`}/>}</label>
         {porLevantamento ? (
-          <InputNumero value={st.valorManual} placeholder="0" aria-label={`Carga de incêndio de ${code}`}
+          <InputNumero unidade="MJ/m²" value={st.valorManual} placeholder="0" aria-label={`Carga de incêndio de ${code}`}
             onChange={e => dispatch({ type:'SET_CARGA', estruturaId: est.id, code, changes:{ valorManual: e.target.value } })}/>
         ) : (
           <div className={`${caixa} ${q != null ? 'text-ink' : 'text-ink-faint'}`}>{q != null ? fmtNum(q, 2, q) : '—'}</div>
