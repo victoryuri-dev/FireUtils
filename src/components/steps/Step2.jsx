@@ -339,16 +339,16 @@ export default function Step2({ step, totalSteps }) {
         {(() => {
           const comComplementar = !dimensionamento && !oculto('areaComplementar')
           const n = 1 + (semTerreno ? 0 : 1) + (comComplementar ? 1 : 0)
-          const colunas = n === 3 ? 'sm:grid-cols-3' : n === 2 ? 'sm:grid-cols-2' : ''
+          const colunas = n === 3 ? 'sm:grid-cols-[1fr_1.45fr_1fr]' : n === 2 ? 'sm:grid-cols-2' : ''
           return (
             <div className={`grid grid-cols-1 gap-3 ${colunas}`}>
               {!semTerreno && (
                 <div className="fg"><label>Area do terreno (m2) <Obrigatorio id="areaTerreno"/></label><input type="number" value={state.areaTerreno} onChange={set('areaTerreno')}/></div>
               )}
               <div className="fg">
-                <label>
-                  Area construida total (m2) <Obrigatorio id="areaConstruidaTotal"/>
-                  <span className="ml-auto flex items-center gap-1.5">
+                <label className="flex items-center gap-3 whitespace-nowrap">
+                  <span>Area construida total (m2) <Obrigatorio id="areaConstruidaTotal"/></span>
+                  <span className="ml-auto flex items-center gap-1.5 shrink-0">
                     <span className="text-[10px] text-ink-faint normal-case font-normal whitespace-nowrap">Somar das estruturas</span>
                     <SwitchToggle checked={areaAuto} onChange={setAreaAuto}/>
                   </span>
