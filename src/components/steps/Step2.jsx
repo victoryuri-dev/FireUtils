@@ -1,4 +1,5 @@
 import Obrigatorio from '../ui/Obrigatorio'
+import InlineEditableNome from '../ui/InlineEditableNome'
 import { campoOculto } from '../../estados/fluxos'
 import { useState, useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
@@ -98,14 +99,10 @@ function EstruturaModal({ est, index, dispatch, onClose }) {
         {/* Header */}
         <div className="flex items-center justify-between gap-3 py-[18px] px-[22px] border-b border-solid border-border shrink-0">
           <div className="flex items-center gap-1.5 min-w-0 flex-1">
-            <input
-              value={est.nome}
-              onChange={e => dispatch({ type:'RENAME_ESTRUTURA', id: est.id, nome: e.target.value })}
-              placeholder={`Estrutura ${index + 1}`}
-              title="Clique para renomear a estrutura"
-              className="bg-transparent border-0 border-b border-dashed border-border-2 hover:border-ink-hint focus:border-red-border outline-none text-base font-bold text-ink px-0 py-0.5 w-auto min-w-0 flex-1 transition-colors"
-            />
-            <Obrigatorio id={`${est.id}.nome`}/><Icon name="edit" size={12} className="text-ink-hint shrink-0"/>
+            <InlineEditableNome value={est.nome || `Estrutura ${index + 1}`}
+              onCommit={nome => dispatch({ type:'RENAME_ESTRUTURA', id: est.id, nome })}
+              textClassName="font-heading text-base font-bold text-ink truncate"/>
+            <Obrigatorio id={`${est.id}.nome`}/>
           </div>
           <button className="btn-ghost p-1.5 shrink-0" onClick={onClose}>
             <Icon name="x" size={14}/>
