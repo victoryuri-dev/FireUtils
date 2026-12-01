@@ -336,33 +336,38 @@ export default function Step2({ step, totalSteps }) {
           calculo de saida/hidrante/sprinkler usa terreno, publico ou area
           complementar). */}
       <FormSection title={semTerreno ? 'Area construida' : 'Terreno e area construida'}>
-        <div className={semTerreno ? '' : 'g2 mb-3'}>
-          {!semTerreno && (
-            <div className="fg"><label>Area do terreno (m2) <Obrigatorio id="areaTerreno"/></label><input type="number" value={state.areaTerreno} onChange={set('areaTerreno')}/></div>
-          )}
-          <div className="fg">
-            <label>
-              Area construida total (m2) <Obrigatorio id="areaConstruidaTotal"/>
-              <span className="ml-auto flex items-center gap-1.5">
-                <span className="text-[10px] text-ink-faint normal-case font-normal whitespace-nowrap">Somar das estruturas</span>
-                <SwitchToggle checked={areaAuto} onChange={setAreaAuto}/>
-              </span>
-            </label>
-            <input
-              type="number"
-              value={areaAuto ? somaEstruturasStr : state.areaConstruidaTotal}
-              onChange={set('areaConstruidaTotal')}
-              readOnly={areaAuto}
-              className={areaAuto ? 'opacity-70 cursor-not-allowed' : ''}
-              title={areaAuto ? 'Somada automaticamente das estruturas — desligue o switch pra editar manualmente' : undefined}
-            />
-          </div>
-        </div>
-        {!dimensionamento && !oculto('areaComplementar') && (
-          <div className="g2">
-            <div className="fg"><label>Area complementar (m2) <Obrigatorio id="areaComplementar"/></label><input type="number" value={state.areaComplementar} onChange={set('areaComplementar')} placeholder="Area de risco nao habitavel"/></div>
-          </div>
-        )}
+        {(() => {
+          const comComplementar = !dimensionamento && !oculto('areaComplementar')
+          const n = 1 + (semTerreno ? 0 : 1) + (comComplementar ? 1 : 0)
+          const colunas = n === 3 ? 'sm:grid-cols-3' : n === 2 ? 'sm:grid-cols-2' : ''
+          return (
+            <div className={`grid grid-cols-1 gap-3 ${colunas}`}>
+              {!semTerreno && (
+                <div className="fg"><label>Area do terreno (m2) <Obrigatorio id="areaTerreno"/></label><input type="number" value={state.areaTerreno} onChange={set('areaTerreno')}/></div>
+              )}
+              <div className="fg">
+                <label>
+                  Area construida total (m2) <Obrigatorio id="areaConstruidaTotal"/>
+                  <span className="ml-auto flex items-center gap-1.5">
+                    <span className="text-[10px] text-ink-faint normal-case font-normal whitespace-nowrap">Somar das estruturas</span>
+                    <SwitchToggle checked={areaAuto} onChange={setAreaAuto}/>
+                  </span>
+                </label>
+                <input
+                  type="number"
+                  value={areaAuto ? somaEstruturasStr : state.areaConstruidaTotal}
+                  onChange={set('areaConstruidaTotal')}
+                  readOnly={areaAuto}
+                  className={areaAuto ? 'opacity-70 cursor-not-allowed' : ''}
+                  title={areaAuto ? 'Somada automaticamente das estruturas — desligue o switch pra editar manualmente' : undefined}
+                />
+              </div>
+              {comComplementar && (
+                <div className="fg"><label>Area complementar (m2) <Obrigatorio id="areaComplementar"/></label><input type="number" value={state.areaComplementar} onChange={set('areaComplementar')} placeholder="Area de risco nao habitavel"/></div>
+              )}
+            </div>
+          )
+        })()}
       </FormSection>
 
       {/* Estruturas */}
