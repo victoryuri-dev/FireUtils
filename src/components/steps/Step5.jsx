@@ -4,6 +4,7 @@ import { useProjeto } from '../../context/ProjetoContext'
 import { useNorma } from '../../hooks/useNorma'
 import Icon from '../ui/Icon'
 import { fmtNum } from '../../utils/numero'
+import InputNumero from '../ui/InputNumero'
 
 const getCls = q => q <= 300 ? 'low' : q <= 1200 ? 'med' : 'high'
 const getLbl = q => q <= 300 ? 'Baixo — Classe I' : q <= 1200 ? 'Medio — Classe II' : 'Alto — Classe III/IV'
@@ -72,7 +73,7 @@ export function CargaCampos({ est, code, divMap, cargaDaEst, dispatch, cnaesDiv 
       <div className="fg">
         <label>Carga de incêndio (MJ/m²) {porLevantamento && <Obrigatorio id={`${est.id}.carga.${code}`}/>}</label>
         {porLevantamento ? (
-          <input type="number" value={st.valorManual} placeholder="0" aria-label={`Carga de incêndio de ${code}`}
+          <InputNumero value={st.valorManual} placeholder="0" aria-label={`Carga de incêndio de ${code}`}
             onChange={e => dispatch({ type:'SET_CARGA', estruturaId: est.id, code, changes:{ valorManual: e.target.value } })}/>
         ) : (
           <div className={`${caixa} ${q != null ? 'text-ink' : 'text-ink-faint'}`}>{q != null ? fmtNum(q, 2, q) : '—'}</div>

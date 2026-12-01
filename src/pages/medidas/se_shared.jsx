@@ -11,6 +11,7 @@ import { useState } from 'react'
 import Icon from '../../components/ui/Icon'
 import { taxaOpcoes, popTipoPadrao, calcPopAmb, calcPT, calcPopArquibancada, divisaoComArquibancada, ARQUIBANCADA_TAXA } from '../../data/se_calc'
 import { fmtNum } from '../../utils/numero'
+import InputNumero from '../../components/ui/InputNumero'
 
 export const fmt  = n => fmtNum(n, 2, '0')
 export const fmtM = n => `${fmt(n)} m`
@@ -142,10 +143,10 @@ export function AmbienteForm({ initial, onSave, onCancel, seNorma, ocupacoes, la
           </div>
           <div>
             <Label>{inputLabel} <Obrigatorio/></Label>
-            {isArea   && <input className={inputClass} type="number" min="0" placeholder="ex.: 64,5" value={form.area}     onChange={e => setForm(f=>({...f,area:e.target.value}))}     onKeyDown={e=>e.key==='Enter'&&handleSave()}/>}
-            {isFixo   && <input className={inputClass} type="number" min="0" placeholder="ex.: 120"  value={form.assentos} onChange={e => setForm(f=>({...f,assentos:e.target.value}))} onKeyDown={e=>e.key==='Enter'&&handleSave()}/>}
-            {isVagas  && <input className={inputClass} type="number" min="0" placeholder="ex.: 40"   value={form.vagas}     onChange={e => setForm(f=>({...f,vagas:e.target.value}))}     onKeyDown={e=>e.key==='Enter'&&handleSave()}/>}
-            {isManual && <input className={inputClass} type="number" min="0" placeholder="ex.: 8"    value={form.popManual} onChange={e => setForm(f=>({...f,popManual:e.target.value}))} onKeyDown={e=>e.key==='Enter'&&handleSave()}/>}
+            {isArea   && <InputNumero className={inputClass} min="0" placeholder="ex.: 64,5" value={form.area}     onChange={e => setForm(f=>({...f,area:e.target.value}))}     onKeyDown={e=>e.key==='Enter'&&handleSave()}/>}
+            {isFixo   && <InputNumero className={inputClass} min="0" placeholder="ex.: 120"  value={form.assentos} onChange={e => setForm(f=>({...f,assentos:e.target.value}))} onKeyDown={e=>e.key==='Enter'&&handleSave()}/>}
+            {isVagas  && <InputNumero className={inputClass} min="0" placeholder="ex.: 40"   value={form.vagas}     onChange={e => setForm(f=>({...f,vagas:e.target.value}))}     onKeyDown={e=>e.key==='Enter'&&handleSave()}/>}
+            {isManual && <InputNumero className={inputClass} min="0" placeholder="ex.: 8"    value={form.popManual} onChange={e => setForm(f=>({...f,popManual:e.target.value}))} onKeyDown={e=>e.key==='Enter'&&handleSave()}/>}
           </div>
         </div>
       )}
@@ -165,7 +166,7 @@ export function AmbienteForm({ initial, onSave, onCancel, seNorma, ocupacoes, la
           </div>
           <div>
             <Label>Comprimento de banco (m) <Obrigatorio/></Label>
-            <input className={inputClass} type="number" min="0" placeholder="ex.: 40" value={form.arquibancadaComprimento}
+            <InputNumero className={inputClass} min="0" placeholder="ex.: 40" value={form.arquibancadaComprimento}
               onChange={e => setForm(f=>({...f,arquibancadaComprimento:e.target.value}))} onKeyDown={e=>e.key==='Enter'&&handleSave()}/>
           </div>
         </div>

@@ -14,6 +14,7 @@ import { SISTEMA_ICON } from '../../data/sistemasIcons'
 import EstruturaHeaderInfo from '../../components/ui/EstruturaHeaderInfo'
 import { useToast } from '../../hooks/useToast'
 import { statusEstrutura } from '../../utils/statusEstrutura'
+import InputNumero from '../../components/ui/InputNumero'
 
 const statusSinalizacao = qtd => qtd > 0
   ? statusEstrutura('concluido', `${qtd} tipo${qtd === 1 ? '' : 's'} de placa`)
@@ -173,7 +174,7 @@ function CategoriaAccordion({ categoria, tipos, itens, estruturaId, dispatch, de
                         <StepperButton title="Remover uma" onClick={() => setQuantidade(t.key, item.quantidade - 1)}>
                           <Icon name="minus" size={12}/>
                         </StepperButton>
-                        <Obrigatorio id={`${item.id}.quantidade`}/><input type="number" min="0" value={item.quantidade}
+                        <Obrigatorio id={`${item.id}.quantidade`}/><InputNumero min="0" value={item.quantidade}
                           onChange={e => setQuantidade(t.key, e.target.value)}
                           className="w-12 text-right px-1.5"/>
                         <StepperButton title="Adicionar uma" onClick={() => setQuantidade(t.key, item.quantidade + 1)}>

@@ -7,6 +7,7 @@ import Icon from '../../components/ui/Icon'
 import InfoTip from '../../components/ui/InfoTip'
 import { SISTEMA_ICON } from '../../data/sistemasIcons'
 import { fmtNum } from '../../utils/numero'
+import InputNumero from '../../components/ui/InputNumero'
 
 const fmt = n => fmtNum(n || 0)
 
@@ -47,7 +48,7 @@ function NumberInput({ value, onChange, suffix, min = 0, defaultValue, limitMin,
   }
   return (
     <div className="relative">
-      <input type="number" step="0.01" min={min} value={display}
+      <InputNumero step="0.01" min={min} value={display}
         onChange={e => onChange(e.target.value)}
         onBlur={handleBlur}
         className={(isEmpty ? inputWarnClass : inputClass) + (suffix ? ' pr-8' : '')}/>

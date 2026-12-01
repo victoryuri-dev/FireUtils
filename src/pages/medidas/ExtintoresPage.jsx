@@ -21,6 +21,7 @@ import { statusEstrutura, statusPorProgresso } from '../../utils/statusEstrutura
 import { SISTEMA_ICON } from '../../data/sistemasIcons'
 import { fmtUn } from '../../utils/numero'
 import ObservacoesComplementares from '../../components/ui/ObservacoesComplementares'
+import InputNumero from '../../components/ui/InputNumero'
 
 // ── Importação do firedata.json (plugin Revit) ───────────────────────
 // Formato esperado — um item por extintor físico (cada família do Revit
@@ -323,7 +324,7 @@ function ExtintorForm({ ext, tiposPortatil, tiposSobreRodas, onSave, onCancel })
         </div>
         <div>
           <Label>Carga (kg)</Label>
-          <input className={inputClass} type="number" min="0" step="0.1" placeholder="ex.: 6" value={form.carga}
+          <InputNumero className={inputClass} min="0" step="0.1" placeholder="ex.: 6" value={form.carga}
             onChange={e => setForm(f => ({ ...f, carga: e.target.value }))} onKeyDown={e => e.key === 'Enter' && salvar()}/>
         </div>
       </div>

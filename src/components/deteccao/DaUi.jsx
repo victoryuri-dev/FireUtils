@@ -5,6 +5,7 @@ import { useState } from 'react'
 import Icon from '../ui/Icon'
 import SwitchToggle from '../ui/SwitchToggle'
 import InfoTip from '../ui/InfoTip'
+import InputNumero from '../ui/InputNumero'
 
 export const inputBase = 'bg-bg border border-solid border-border rounded-md text-ink text-xs py-1.5 px-2.5 w-full outline-none box-border'
 export const TH = 'py-2 px-3 text-left text-[10px] text-ink-faint uppercase tracking-[.06em] font-medium'
@@ -70,7 +71,7 @@ export function CampoNum({ rotulo, dica, valor, onChange, onBlur, unidade, place
     <div className={className}>
       {rotulo && <Rotulo dica={dica}>{rotulo}</Rotulo>}
       <div className="relative">
-        <input type="number" step={step} min={min} max={max} className={`${inputBase} ${unidade ? 'pr-11' : ''}`}
+        <InputNumero step={step} min={min} max={max} className={`${inputBase} ${unidade ? 'pr-11' : ''}`}
           value={valor ?? ''} placeholder={placeholder} onChange={e => onChange(e.target.value)} onBlur={onBlur}/>
         {unidade && <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-ink-faint">{unidade}</span>}
       </div>

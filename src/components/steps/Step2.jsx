@@ -11,12 +11,13 @@ import Icon from '../ui/Icon'
 import FormSection from '../ui/FormSection'
 import SwitchToggle from '../ui/SwitchToggle'
 import InfoTip from '../ui/InfoTip'
-import CampoArea from '../ui/CampoArea'
+import InputNumero from '../ui/InputNumero'
 import { Chip } from '../ui/EstruturaHeaderInfo'
 import { fmtUn } from '../../utils/numero'
 import ExtensaoConfig from '../../estados/ExtensaoConfig'
 import { textosDoEstado } from '../../estados/registro'
 import TipoProjetoBox from './TipoProjetoBox'
+import InputNumero from '../ui/InputNumero'
 
 const S = {
   section: 'max-w-[980px] mx-auto pt-8 px-10 pb-20',
@@ -115,29 +116,29 @@ function EstruturaModal({ est, index, dispatch, onClose }) {
           <div className="mb-3.5">
             <div className="text-[10px] font-medium text-ink-faint uppercase tracking-[.06em] mb-2">Dimensoes</div>
             <div className="g2 mb-3">
-              <div className="fg"><label>Area construida total (m2) <Obrigatorio id={`${est.id}.areaTotal`}/></label><input type="number" value={est.areaTotal} onChange={set('areaTotal')}/></div>
+              <div className="fg"><label>Area construida total (m2) <Obrigatorio id={`${est.id}.areaTotal`}/></label><InputNumero value={est.areaTotal} onChange={set('areaTotal')}/></div>
               <div className="fg">
                 <label>Altura total (m) <InfoTip text="medida entre o nível do solo ao ponto mais alto da edificação"/></label>
-                <input type="number" step="0.1" value={est.altura} onChange={set('altura')}/>
+                <InputNumero step="0.1" value={est.altura} onChange={set('altura')}/>
               </div>
 
             </div>
             <div className="g2">
-              <div className="fg"><label>No de pavimentos acima do solo <Obrigatorio id={`${est.id}.nPavimentos`}/></label><input type="number" min="1" max="50" value={est.nPavimentos} onChange={handleNPav}/></div>
-              <div className="fg"><label>No de subsolos</label><input type="number" min="0" value={est.nSubsolos} onChange={handleNSub}/></div>
+              <div className="fg"><label>No de pavimentos acima do solo <Obrigatorio id={`${est.id}.nPavimentos`}/></label><InputNumero min="1" max="50" value={est.nPavimentos} onChange={handleNPav}/></div>
+              <div className="fg"><label>No de subsolos</label><InputNumero min="0" value={est.nSubsolos} onChange={handleNSub}/></div>
             </div>
             {(sub > 0 || nPav > 1) && (
               <div className="g2 mt-3">
                 {sub > 0 && (
                   <div className="fg">
                     <label>Profundidade do subsolo (m) <Obrigatorio id={`${est.id}.profundidadeSubsolo`}/><InfoTip text="medida entre o piso de descarga da edificação ao piso do subsolo"/></label>
-                    <input type="number" step="0.1" min="0" value={est.profundidadeSubsolo ?? ''} onChange={handleProfundidade}/>
+                    <InputNumero step="0.1" min="0" value={est.profundidadeSubsolo ?? ''} onChange={handleProfundidade}/>
                   </div>
                 )}
                 {nPav > 1 && (
                   <div className="fg">
                     <label>Altura piso a piso (m) <Obrigatorio id={`${est.id}.alturaEdificacao`}/><InfoTip text="medida entre o nível do piso de descarga ao piso do último pavimento"/></label>
-                    <input type="number" step="0.1" min="0" value={est.alturaEdificacao ?? ''} onChange={handleAlturaEdificacao}/>
+                    <InputNumero step="0.1" min="0" value={est.alturaEdificacao ?? ''} onChange={handleAlturaEdificacao}/>
                   </div>
                 )}
               </div>
@@ -346,7 +347,7 @@ export default function Step2({ step, totalSteps }) {
           return (
             <div className={`grid grid-cols-1 gap-3 ${colunas}`}>
               {!semTerreno && (
-                <div className="fg"><label className="min-h-[26px] items-center">Area do terreno (m2) <Obrigatorio id="areaTerreno"/></label><CampoArea value={state.areaTerreno} onChange={v => set('areaTerreno')({ target: { value: v } })} placeholder="000.000.000,00"/></div>
+                <div className="fg"><label className="min-h-[26px] items-center">Area do terreno (m2) <Obrigatorio id="areaTerreno"/></label><InputNumero value={state.areaTerreno} onChange={set('areaTerreno')}/></div>
               )}
               <div className="fg">
                 <label className="flex items-center gap-3 whitespace-nowrap !flex-nowrap min-h-[26px]">
@@ -356,17 +357,16 @@ export default function Step2({ step, totalSteps }) {
                     <SwitchToggle checked={areaAuto} onChange={setAreaAuto}/>
                   </span>
                 </label>
-                <CampoArea
+                <InputNumero
                   value={areaAuto ? somaEstruturasStr : state.areaConstruidaTotal}
-                  onChange={v => set('areaConstruidaTotal')({ target: { value: v } })}
-                  placeholder="000.000.000,00"
+                  onChange={set('areaConstruidaTotal')}
                   readOnly={areaAuto}
                   className={areaAuto ? 'opacity-70 cursor-not-allowed' : ''}
                   title={areaAuto ? 'Somada automaticamente das estruturas — desligue o switch pra editar manualmente' : undefined}
                 />
               </div>
               {comComplementar && (
-                <div className="fg"><label className="min-h-[26px] items-center">Area complementar (m2) <Obrigatorio id="areaComplementar"/></label><CampoArea value={state.areaComplementar} onChange={v => set('areaComplementar')({ target: { value: v } })} placeholder="Area de risco nao habitavel"/></div>
+                <div className="fg"><label className="min-h-[26px] items-center">Area complementar (m2) <Obrigatorio id="areaComplementar"/></label><InputNumero value={state.areaComplementar} onChange={set('areaComplementar')} placeholder="Area de risco nao habitavel"/></div>
               )}
             </div>
           )

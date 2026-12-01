@@ -15,6 +15,7 @@ import ObservacoesComplementares from '../../components/ui/ObservacoesComplement
 import { opcoesPublicoBrigada } from '../../utils/brigadaPublico'
 import SwitchToggle from '../../components/ui/SwitchToggle'
 import { TURNOS, configTurnos, valoresTurnos, turnosAtivos, limitarValorTurno } from '../../utils/brigadaTurnos'
+import InputNumero from '../../components/ui/InputNumero'
 
 // ── Shared UI (mesmo estilo das demais páginas de medida) ────────────────
 function Card({ children, className = '' }) {
@@ -52,7 +53,7 @@ function LinhaPavimento({ pavimento, risco, linha, resultado, nivelTreinamento, 
       <td className={`${TD} text-ink-faint`}>{divisao || '—'}</td>
       <td className={TD}><RiscoBadge risco={risco}/></td>
       <td className={TD}>
-        <Obrigatorio id={`${pavimento.id}.populacaoFixa`}/><input type="number" min="0" step="1"
+        <Obrigatorio id={`${pavimento.id}.populacaoFixa`}/><InputNumero min="0" step="1"
           value={isento ? '' : (pavimento.populacaoFixa ?? '')}
           onChange={e => setPopulacao(e.target.value)}
           placeholder={isento ? '—' : '0'}
@@ -146,8 +147,7 @@ function DivisaoTurnos({ estrutura, total, dispatch }) {
                 <span className={`text-xs font-semibold ${on ? 'text-ink' : 'text-ink-muted'}`}>{t.label}</span>
                 {on && (
                   <div className="flex items-center gap-2" onClick={e => e.stopPropagation()}>
-                    <input
-                      type="number" min="0" step="1"
+                    <InputNumero min="0" step="1"
                       value={cfg.dividirIgual ? valores[t.key] : (cfg.valores[t.key] ?? '')}
                       placeholder="0"
                       disabled={cfg.dividirIgual}

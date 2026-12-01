@@ -13,6 +13,7 @@ import EstruturaHeaderInfo from '../../components/ui/EstruturaHeaderInfo'
 import { statusEstrutura, statusPorProgresso } from '../../utils/statusEstrutura'
 import { SISTEMA_ICON } from '../../data/sistemasIcons'
 import { fmtUn } from '../../utils/numero'
+import InputNumero from '../../components/ui/InputNumero'
 
 function Card({ children, className = '' }) {
   return <div className={`bg-surface border border-solid border-border rounded-lg overflow-hidden ${className}`}>{children}</div>
@@ -111,8 +112,7 @@ function SubstituicaoButtons({ opcoes, ativa, onSelecionar, onLimpar }) {
 function AreaConsideradaInput({ linha, onChangeArea }) {
   const overrideRaw = linha.overrideAtivo ? linha.area : ''
   return (
-    <input
-      type="number"
+    <InputNumero
       min="0"
       step="any"
       value={overrideRaw}

@@ -11,6 +11,7 @@ import { riscosEspeciaisDoEstado } from '../../utils/anexoB'
 import { SISTEMA_ICON } from '../../data/sistemasIcons'
 import { statusPorProgresso } from '../../utils/statusEstrutura'
 import ObservacoesComplementares from '../../components/ui/ObservacoesComplementares'
+import InputNumero from '../../components/ui/InputNumero'
 
 // Complementa o Plano de Emergência (NT 16/2021 CBMMA, Anexo B) com os poucos
 // dados que ainda não existem em outro lugar do projeto — endereço, área,
@@ -78,7 +79,7 @@ export default function GerenciamentoRiscoPage() {
           </div>
           <div className="fg">
             <label>Distância do Corpo de Bombeiros (km)</label>
-            <input type="number" value={pe.distanciaCBM} onChange={e => set({ distanciaCBM: e.target.value })}/>
+            <InputNumero value={pe.distanciaCBM} onChange={e => set({ distanciaCBM: e.target.value })}/>
           </div>
         </div>
         <div className="fg mb-3">
@@ -93,7 +94,7 @@ export default function GerenciamentoRiscoPage() {
         </div>
         <div className="fg mb-3">
           <label>População flutuante <InfoTip text="Número de pessoas que não se enquadra no conceito de população fixa, devendo ser calculado pelo número máximo diário ou simultâneo de pessoas que frequentam casualmente uma edificação."/></label>
-          <input type="number" value={pe.populacaoFlutuante} onChange={e => set({ populacaoFlutuante: e.target.value })}/>
+          <InputNumero value={pe.populacaoFlutuante} onChange={e => set({ populacaoFlutuante: e.target.value })}/>
         </div>
         <div className="fg mb-3">
           <label>Características de funcionamento</label>
@@ -154,7 +155,7 @@ export default function GerenciamentoRiscoPage() {
         <div className="g2">
           <div className="fg">
             <label>Brigadistas profissionais</label>
-            <input type="number" value={pe.brigadistasProfissionaisQtd} onChange={e => set({ brigadistasProfissionaisQtd: e.target.value })}/>
+            <InputNumero value={pe.brigadistasProfissionaisQtd} onChange={e => set({ brigadistasProfissionaisQtd: e.target.value })}/>
           </div>
           <div className="fg">
             <label>Telefone do Corpo de Bombeiros</label>

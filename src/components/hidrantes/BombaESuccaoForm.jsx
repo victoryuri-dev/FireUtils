@@ -13,6 +13,7 @@ import FormSection from '../ui/FormSection'
 import Icon from '../ui/Icon'
 import { inputClass, Field, Pill, Nota } from './formUi'
 import { fmtNum } from '../../utils/numero'
+import InputNumero from '../ui/InputNumero'
 
 // Cartão de escolha de uma bomba — mesmo padrão dos cartões de medidas de
 // segurança (Etapa 6): clicar no cartão liga/desliga. `bloqueado` (bomba
@@ -80,7 +81,7 @@ function CampoNumero({ rotulo, valor, onChange, onBlur, unidade, step = '0.1', m
   return (
     <Field label={rotulo}>
       <div className="relative">
-        <input type="number" step={step} min={min} max={max} className={inputClass + ' pr-12'}
+        <InputNumero step={step} min={min} max={max} className={inputClass + ' pr-12'}
           value={valor} onChange={e => onChange(e.target.value)} onBlur={onBlur}/>
         <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-ink-faint">{unidade}</span>
       </div>

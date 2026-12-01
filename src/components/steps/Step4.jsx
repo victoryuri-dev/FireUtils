@@ -14,6 +14,7 @@ import ExtensaoConfig from '../../estados/ExtensaoConfig'
 import { documentosDoEstado } from '../../estados/registro'
 import { CargaCampos, cargaDaDivisao, collectDivs, getCls, useCargaSync } from './Step5'
 import { opcoesClassificacaoAnexoB, rotuloCnaeAnexoB, CNAE_AVULSO } from '../../utils/anexoB'
+import InputNumero from '../ui/InputNumero'
 
 const blockTitle = 'text-[11px] font-medium text-ink-faint uppercase tracking-[.08em] mb-3 pb-2 border-b border-solid border-border flex items-center justify-between'
 const AREA_OCUPACAO_TIP = 'Informe a área dedicada a esta atividade neste pavimento. Esse valor ajuda a identificar as ocupações principal, secundária e subsidiária. A área informada aqui não aparece no memorial; nele é apresentada a área construída da estrutura.'
@@ -325,7 +326,7 @@ function AcessRow({ pav, acess, index, usadas, classificacao }) {
         </div>
         <div className="fg">
           <label>Área (m²) <Obrigatorio id={`${pav.id}.acess.${index}.area`}/><InfoTip text={AREA_OCUPACAO_TIP}/></label>
-          <input type="number" value={acess.area} onChange={e => setArea(e.target.value)} placeholder="0"/>
+          <InputNumero value={acess.area} onChange={e => setArea(e.target.value)} placeholder="0"/>
         </div>
       </div>
       <CnaeBusca auditPrefix={`${pav.id}.acess.${index}`} divisao={acess.divisao} value={acess.cnae || ''} descValue={acess.cnaeDesc || ''}
@@ -428,7 +429,7 @@ function PavModal({ pav, onClose }) {
               </div>
               <div className="fg">
                 <label>Área (m²) <Obrigatorio id={`${pav.id}.area`}/><InfoTip text={AREA_OCUPACAO_TIP}/></label>
-                <input type="number" value={pav.area} onChange={e => setArea(e.target.value)} placeholder="0"/>
+                <InputNumero value={pav.area} onChange={e => setArea(e.target.value)} placeholder="0"/>
               </div>
             </div>
 

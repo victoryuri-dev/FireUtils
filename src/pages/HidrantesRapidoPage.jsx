@@ -19,6 +19,7 @@ import { fmtNum } from '../utils/numero'
 import { cargaDaDivisao, classificarRisco } from '../data/extintores_calc'
 import { OPCOES_CHUVEIROS, analisarHidrantesRapido } from '../data/hidrantesRapido'
 import { dadosDoTipo, exigeRecalqueDuplo } from '../data/hidrantes_calc'
+import InputNumero from '../components/ui/InputNumero'
 
 const S = {
   section: 'max-w-[980px] mx-auto pt-8 px-10 pb-20',
@@ -128,7 +129,7 @@ function ClassificacaoEdificacao({ est }) {
           </div>
           <div className="fg">
             <label>Área (m²) {REQ}<InfoTip text={AREA_TIP}/></label>
-            <input type="number" min="0" value={est.areaTotal} onChange={e => setArea(e.target.value)} placeholder="0"/>
+            <InputNumero min="0" value={est.areaTotal} onChange={e => setArea(e.target.value)} placeholder="0"/>
           </div>
         </div>
 
@@ -147,7 +148,7 @@ function ClassificacaoEdificacao({ est }) {
                 <div className="text-[12px] text-ink-faint self-center">Esta divisão não tem CNAE na norma — informe a carga de incêndio por levantamento.</div>
                 <div className="fg">
                   <label>Carga de incêndio (MJ/m²) {REQ}</label>
-                  <input type="number" min="0" placeholder="0" value={st?.valorManual ?? ''}
+                  <InputNumero min="0" placeholder="0" value={st?.valorManual ?? ''}
                     onChange={e => setCarga(divisao, { metodo: 'levantamento', valorManual: e.target.value })}/>
                 </div>
                 <RiscoBox carga={carga} limiares={extintores?.LIMIARES_RISCO}/>
@@ -302,7 +303,7 @@ export default function HidrantesRapidoPage() {
             <div className="max-w-[240px]">
               <div className="fg">
                 <label>Volume da RTI (m³) <span className="req shrink-0" title="Campo obrigatório" aria-label="obrigatório"> *</span></label>
-                <input type="number" min="0" step="any" value={h.rti ?? ''} placeholder="0"
+                <InputNumero min="0" step="any" value={h.rti ?? ''} placeholder="0"
                   onChange={e => setH({ rti: e.target.value })}/>
               </div>
             </div>
