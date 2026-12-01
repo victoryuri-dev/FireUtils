@@ -87,6 +87,14 @@ function EstruturaModal({ est, index, dispatch, onClose }) {
     while (lista.length < n) lista.push({ id: `${est.id}-mez-${Date.now().toString(36)}${lista.length}`, nome: `Mezanino ${lista.length + 1}`, hospedeiroId: hospedeiroPadrao, area: '' })
     salvarMezaninos(lista)
   }
+  // Mezanino que passa do limite vira um pavimento de verdade: sai da lista de
+  // mezaninos e entra como um novo pavimento acima do solo (com o mesmo nome e área).
+  const incluirMezaninoComoPavimento = m => {
+    const novoId = `${est.id}-P${(parseInt(est.nPavimentos) || 1) + 1}`
+    salvarMezaninos(mezs.filter(x => x.id !== m.id))
+    handleNPav({ target: { value: String((parseInt(est.nPavimentos) || 1) + 1) } })
+    dispatch({ type:'UPDATE_PAV', id: novoId, changes: { label: m.nome, area: m.area } })
+  }
   const prevSoma = useRef(null)
   useEffect(() => {
     const alvo = somaTotal > 0 ? String(somaTotal) : (prevSoma.current > 0 ? '' : null)
@@ -211,10 +219,13 @@ function EstruturaModal({ est, index, dispatch, onClose }) {
                         </div>
                       </div>
                       {sit.excede != null && (
-                        <div className={`text-[11px] mt-1.5 pl-[21px] ${sit.excede ? 'text-amber' : 'text-green'}`}>
-                          {sit.excede
-                            ? `Passa do limite de ${fmtUn(sit.limite, 'm²')} (1/3 de ${sit.hospedeiro?.label}, máx. ${MEZANINO.areaMaxM2} m²): conta como pavimento — inclua-o na quantidade de pavimentos.`
-                            : `Dentro do limite de ${fmtUn(sit.limite, 'm²')}: não conta como pavimento.`}
+                        <div className={`flex items-center justify-between gap-3 text-[11px] mt-1.5 pl-[21px] ${sit.excede ? 'text-amber' : 'text-green'}`}>
+                          <span>{sit.excede ? `Passa de ${fmtUn(sit.limite, 'm²')}: conta como pavimento.` : `Até ${fmtUn(sit.limite, 'm²')}: não conta como pavimento.`}</span>
+                          {sit.excede && (
+                            <button type="button" className="btn-ghost text-[11px] py-1 px-2.5 shrink-0" onClick={() => incluirMezaninoComoPavimento(m)}>
+                              <Icon name="plus" size={11}/> Incluir como pavimento
+                            </button>
+                          )}
                         </div>
                       )}
                     </div>
