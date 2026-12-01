@@ -467,6 +467,102 @@ function TechnicalCardStack({ cards, selectedId, systemsCount, onSelect, grupos 
   )
 }
 
+// Resumo da situação do projeto (anel de progresso, próximo passo e etapas):
+// usado no topo do Dashboard e da página de Auditoria. Calcula tudo sozinho a
+// partir do projeto, da auditoria e das medidas exigidas.
+export function ResumoSituacao({ onGoConfig, onNavigate, className = '' }) {
+  const { state } = useProjeto()
+  const { sistemas, porEstrutura } = useMedidasObrigatorias()
+  const { campos, pendencias } = useAuditoria()
+  const [gradientGlow, setGradientGlow] = useState(.72)
+  const [gradientGlowDuration, setGradientGlowDuration] = useState(5)
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined
+    let timer
+    const updateGlow = () => {
+      const duration = 3.8 + Math.random() * 3
+      setGradientGlowDuration(duration)
+      setGradientGlow(.56 + Math.random() * .38)
+      timer = window.setTimeout(updateGlow, duration * 1000)
+    }
+    updateGlow()
+    return () => window.clearTimeout(timer)
+  }, [])
+
+  const structures = state.estruturas || []
+  const activeSystems = SYSTEMS.filter(system => sistemas[system.key]?.ativo || sistemas[system.key]?.isento)
+  const configSteps = state.tipoProjeto === 'dimensionamento' ? DIMENSIONING_CONFIG_STEPS : COMPLETE_CONFIG_STEPS
+  const configuredSteps = configSteps.filter(step => step.test(state, activeSystems, porEstrutura))
+  const configDone = configuredSteps.length === configSteps.length
+  const pendenciasSistema = new Set(pendencias.filter(c => c.rota?.startsWith('medida/')).map(c => c.rota.slice('medida/'.length)))
+  const systemsDone = activeSystems.filter(s => !pendenciasSistema.has(s.key))
+  const projectPercent = campos.length > 0 ? Math.round(((campos.length - pendencias.length) / campos.length) * 100) : 0
+  const projectReady = campos.length > 0 && pendencias.length === 0
+  const area = Number(state.areaConstruidaTotal) || structures.reduce((sum, item) => sum + (Number(item.areaTotal) || 0), 0)
+  const height = structures.reduce((highest, item) => Math.max(highest, Number(item.altura) || 0), 0)
+  const groups = [...new Set((state.pavimentos || []).map(p => p.grupo).filter(Boolean))]
+  const hasTechnicalData = Boolean(state.nome || area || height || getFireLoad(state.cargaState) || groups.length || state.rtNome)
+
+  const projectProgress = Math.min(100, Math.max(0, Number(projectPercent) || 0))
+  const sistemasPendentes = activeSystems.length - systemsDone.length
+  const proximaPendencia = configDone
+    ? pendencias.find(item => item.rota?.startsWith('medida/')) || pendencias[0]
+    : pendencias.find(item => item.rota === 'config') || pendencias[0]
+  const proximaSecao = proximaPendencia?.secao || 'configuração do projeto'
+  const abrirProximaPendencia = () => {
+    if (!proximaPendencia || proximaPendencia.rota === 'config') onGoConfig()
+    else onNavigate?.(proximaPendencia.rota.replace('medida/', ''))
+  }
+
+  // O resumo funciona como uma orientação de continuidade: descreve o estado
+  // real e aponta o próximo campo obrigatório, em vez de repetir percentuais.
+  const situacaoTitulo = projectReady
+    ? 'O projeto está completo e pronto para gerar os documentos necessários.'
+    : configDone
+      ? sistemasPendentes === 1
+        ? `Ainda falta 1 sistema para configurar. Paramos em ${proximaSecao}.`
+        : `Ainda faltam ${sistemasPendentes} sistemas para configurar. Paramos em ${proximaSecao}.`
+      : hasTechnicalData
+        ? 'Vamos terminar a base técnica do projeto.'
+        : 'Vamos começar pelas informações essenciais do projeto.'
+  return (
+    <section
+      className={`dashboard-overview ${className}`}
+      aria-label="Situação geral do projeto"
+      style={{
+        '--dashboard-gradient-stop': `${projectProgress}%`,
+        '--dashboard-gradient-color': `rgba(204, 26, 50, ${(projectProgress / 100 * .42).toFixed(3)})`,
+        '--dashboard-gradient-glow': gradientGlow,
+        '--dashboard-gradient-glow-duration': `${gradientGlowDuration}s`,
+      }}
+    >
+      <div className="dashboard-overview__beams" aria-hidden="true"><i/><i/><i/></div>
+      <div className="dashboard-overview__score">
+        <ProjectProgressRing progress={projectProgress}/>
+      </div>
+      <div className="dashboard-overview__content">
+        <div className="dashboard-overview__copy">
+          <h2>{situacaoTitulo}</h2>
+          {projectReady ? (
+            <button type="button" className="dashboard-overview__action" onClick={() => onNavigate?.('documentos')}>
+              Acessar documentos <Icon name="right" size={14}/>
+            </button>
+          ) : proximaPendencia && (
+            <button type="button" className="dashboard-overview__action" onClick={abrirProximaPendencia}>
+              Continuar em {proximaSecao} <Icon name="right" size={14}/>
+            </button>
+          )}
+        </div>
+        <div className="dashboard-stages">
+          <div className={configDone ? 'is-complete' : 'is-current'}><span>01</span><strong>Configuração</strong><small>{configuredSteps.length} de {configSteps.length} etapas</small></div>
+          <div className={configDone ? (projectReady ? 'is-complete' : 'is-current') : ''}><span>02</span><strong>Sistemas</strong><small>{systemsDone.length} de {activeSystems.length} concluídos</small></div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
 export default function DashboardPage({ onGoConfig, onNavigate }) {
   const shellRef = useRef(null)
   const identRef = useRef(null)
@@ -477,24 +573,6 @@ export default function DashboardPage({ onGoConfig, onNavigate }) {
   const [selectedStructureId, setSelectedStructureId] = useState('all')
   const [atividade, setAtividade] = useState([])
   const [identHeight, setIdentHeight] = useState(null)
-  const [gradientGlow, setGradientGlow] = useState(.72)
-  const [gradientGlowDuration, setGradientGlowDuration] = useState(5)
-
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined
-
-    let timer
-    const updateGlow = () => {
-      const duration = 3.8 + Math.random() * 3
-      setGradientGlowDuration(duration)
-      setGradientGlow(.56 + Math.random() * .38)
-      timer = window.setTimeout(updateGlow, duration * 1000)
-    }
-    updateGlow()
-
-    return () => window.clearTimeout(timer)
-  }, [])
-
   // Notas acompanha a altura real de Identificação (ao lado, no mesmo grid)
   // em vez de um valor fixo no CSS — o conteúdo de Identificação varia
   // (modo "apenas dimensionamento" tem 2 linhas a menos, endereço longo
@@ -640,29 +718,6 @@ export default function DashboardPage({ onGoConfig, onNavigate }) {
     return { activeSystems, displayedSystems, configuredSteps, configStepCount: configSteps.length, groups, divisions, systemsDone, configDone, projectPercent, projectReady, hasTechnicalData, summary, technicalCards }
   }, [state, sistemas, porEstrutura, selectedStructureId, campos, pendencias])
 
-  const { projectReady, configDone } = data
-  const projectProgress = Math.min(100, Math.max(0, Number(data.projectPercent) || 0))
-  const sistemasPendentes = data.activeSystems.length - data.systemsDone.length
-  const proximaPendencia = configDone
-    ? pendencias.find(item => item.rota?.startsWith('medida/')) || pendencias[0]
-    : pendencias.find(item => item.rota === 'config') || pendencias[0]
-  const proximaSecao = proximaPendencia?.secao || 'configuração do projeto'
-  const abrirProximaPendencia = () => {
-    if (!proximaPendencia || proximaPendencia.rota === 'config') onGoConfig()
-    else onNavigate?.(proximaPendencia.rota.replace('medida/', ''))
-  }
-
-  // O resumo funciona como uma orientação de continuidade: descreve o estado
-  // real e aponta o próximo campo obrigatório, em vez de repetir percentuais.
-  const situacaoTitulo = projectReady
-    ? 'O projeto está completo e pronto para gerar os documentos necessários.'
-    : configDone
-      ? sistemasPendentes === 1
-        ? `Ainda falta 1 sistema para configurar. Paramos em ${proximaSecao}.`
-        : `Ainda faltam ${sistemasPendentes} sistemas para configurar. Paramos em ${proximaSecao}.`
-      : data.hasTechnicalData
-        ? 'Vamos terminar a base técnica do projeto.'
-        : 'Vamos começar pelas informações essenciais do projeto.'
   const address = [state.endereco, state.numero, state.bairro, state.cidade && `${state.cidade} — ${state.uf || 'MA'}`].filter(Boolean).join(', ')
   useEntradaEmLote(shellRef, '.anim-entra', 'montagem')
   return (
@@ -676,39 +731,7 @@ export default function DashboardPage({ onGoConfig, onNavigate }) {
         </header>
 
         <div className="dashboard-top-row">
-          <section
-            className="dashboard-overview anim-entra"
-            aria-label="Situação geral do projeto"
-            style={{
-              '--dashboard-gradient-stop': `${projectProgress}%`,
-              '--dashboard-gradient-color': `rgba(204, 26, 50, ${(projectProgress / 100 * .42).toFixed(3)})`,
-              '--dashboard-gradient-glow': gradientGlow,
-              '--dashboard-gradient-glow-duration': `${gradientGlowDuration}s`,
-            }}
-          >
-            <div className="dashboard-overview__beams" aria-hidden="true"><i/><i/><i/></div>
-            <div className="dashboard-overview__score">
-              <ProjectProgressRing progress={projectProgress}/>
-            </div>
-            <div className="dashboard-overview__content">
-              <div className="dashboard-overview__copy">
-                <h2>{situacaoTitulo}</h2>
-                {projectReady ? (
-                  <button type="button" className="dashboard-overview__action" onClick={() => onNavigate?.('documentos')}>
-                    Acessar documentos <Icon name="right" size={14}/>
-                  </button>
-                ) : proximaPendencia && (
-                  <button type="button" className="dashboard-overview__action" onClick={abrirProximaPendencia}>
-                    Continuar em {proximaSecao} <Icon name="right" size={14}/>
-                  </button>
-                )}
-              </div>
-              <div className="dashboard-stages">
-                <div className={configDone ? 'is-complete' : 'is-current'}><span>01</span><strong>Configuração</strong><small>{data.configuredSteps.length} de {data.configStepCount} etapas</small></div>
-                <div className={configDone ? (projectReady ? 'is-complete' : 'is-current') : ''}><span>02</span><strong>Sistemas</strong><small>{data.systemsDone.length} de {data.activeSystems.length} concluídos</small></div>
-              </div>
-            </div>
-          </section>
+          <ResumoSituacao onGoConfig={onGoConfig} onNavigate={onNavigate} className="anim-entra"/>
 
           <aside className="dashboard-panel dashboard-activity anim-entra" aria-label="Atividade recente do projeto — últimos 2 meses">
             <h2 className="dashboard-activity__title">Atividade</h2>

@@ -3,6 +3,7 @@ import { useProjeto } from '../context/ProjetoContext'
 import { useAuditoria } from '../context/AuditoriaContext'
 import { etapaExibida } from '../data/auditoriaProjeto'
 import Icon from '../components/ui/Icon'
+import { ResumoSituacao } from './DashboardPage'
 
 export default function AuditoriaPage() {
   const { state, dispatch } = useProjeto()
@@ -30,6 +31,12 @@ export default function AuditoriaPage() {
   return (
     <div className="flex-1 overflow-y-auto">
       <main className="max-w-[980px] mx-auto px-6 sm:px-10 pt-8 pb-20">
+        <div className="mb-8">
+          <ResumoSituacao
+            onGoConfig={() => navigate(`/projeto/${state.id}/config`)}
+            onNavigate={pageKey => navigate(pageKey === 'documentos' ? `/projeto/${state.id}/documentos` : `/projeto/${state.id}/medida/${pageKey}`)}
+          />
+        </div>
         <h1 className="text-[22px] font-semibold text-ink mb-2">Auditoria do projeto</h1>
         <p className="text-[13px] text-ink-muted mb-6">Veja os campos obrigatórios pendentes e os campos opcionais que podem complementar o projeto. A lista é atualizada conforme você preenche.</p>
         <div className="grid grid-cols-1 lg:grid-cols-2 items-start gap-5">
