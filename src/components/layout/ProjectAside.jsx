@@ -30,7 +30,7 @@ function NavItem({ pageKey, icon, iconNode, label, hoverLabel, onClick, activePa
       {!collapsed && (hoverLabel
         ? (
           // Troca de texto em slide lateral: o rótulo sai para a esquerda e o do hover entra pela direita.
-          <span className="relative flex-1 min-w-0 overflow-hidden h-[1.3em] leading-[1.3em]">
+          <span className="relative flex-1 min-w-0 overflow-hidden h-[1.3em] leading-[1.3em] text-left">
             <span className="block truncate transition-[translate,opacity] duration-300 ease-out motion-reduce:transition-none group-hover:-translate-x-full group-hover:opacity-0">{label}</span>
             <span className="absolute inset-0 truncate translate-x-full opacity-0 transition-[translate,opacity] duration-300 ease-out motion-reduce:transition-none group-hover:translate-x-0 group-hover:opacity-100">{hoverLabel}</span>
           </span>
