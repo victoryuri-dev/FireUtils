@@ -623,8 +623,25 @@ function TituloDaAba() {
   return null
 }
 
+// Sorteia, por botão `.btn-auto`, o atraso e a velocidade das faixas de luz
+// (index.css) — assim os botões da mesma tela nunca animam em sincronia.
+function useDessincronizarBotoesAuto() {
+  useEffect(() => {
+    const sortear = () => document.querySelectorAll('.btn-auto:not([data-auto-d])').forEach(el => {
+      el.dataset.autoD = '1'
+      el.style.setProperty('--auto-d', `${(-Math.random() * 12).toFixed(2)}s`)
+      el.style.setProperty('--auto-k', (0.85 + Math.random() * 0.5).toFixed(2))
+    })
+    sortear()
+    const obs = new MutationObserver(sortear)
+    obs.observe(document.body, { childList: true, subtree: true })
+    return () => obs.disconnect()
+  }, [])
+}
+
 function AppInner() {
   const { loading } = useAuth()
+  useDessincronizarBotoesAuto()
 
   if (loading) {
     return (
