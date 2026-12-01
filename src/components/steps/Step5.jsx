@@ -39,12 +39,16 @@ export function cargaDaDivisao(divMap, cargaDaEst, code, cnaesDiv) {
 
 export { getCls, getLbl }
 
-export function CargaCampo({ est, code, divMap, cargaDaEst, dispatch, cnaesDiv, alinhar = 'end' }) {
+// Campos da carga de incêndio de uma divisão, no mesmo padrão dos demais
+// campos de formulário (rótulo + controle de 40px): método, valor e classe.
+export function CargaCampos({ est, code, divMap, cargaDaEst, dispatch, cnaesDiv }) {
   const st = cargaDaEst[code] || { metodo:'tabela', valorManual:'' }
   const cnae = divMap[code]?.cnae
   const q = cargaDaDivisao(divMap, cargaDaEst, code, cnaesDiv)
   const cls = q ? getCls(q) : null
   const porLevantamento = st.metodo === 'levantamento'
+  const cor = !cls ? 'text-ink-faint' : cls === 'low' ? 'text-green' : cls === 'med' ? 'text-amber' : 'text-red'
+  const caixa = 'h-10 flex items-center border border-solid border-border rounded-md bg-surface px-3 text-[13px] tabular-nums'
 
   const setMetodo = (metodo) => {
     const changes = { metodo }
@@ -57,26 +61,28 @@ export function CargaCampo({ est, code, divMap, cargaDaEst, dispatch, cnaesDiv, 
   }
 
   return (
-    <div className={`flex flex-col gap-1.5 ${alinhar === 'start' ? 'items-start' : 'items-end'}`}>
-      <div className="flex items-baseline gap-1.5">
+    <>
+      <div className="fg">
+        <label>Determinação da carga</label>
+        <select value={st.metodo} onChange={e => setMetodo(e.target.value)}>
+          <option value="tabela">Tabela normativa (CNAE)</option>
+          <option value="levantamento">Levantamento</option>
+        </select>
+      </div>
+      <div className="fg">
+        <label>Carga de incêndio (MJ/m²) {porLevantamento && <Obrigatorio id={`${est.id}.carga.${code}`}/>}</label>
         {porLevantamento ? (
-          <><Obrigatorio id={`${est.id}.carga.${code}`}/><input type="number" value={st.valorManual}
-            onChange={e => dispatch({ type:'SET_CARGA', estruturaId: est.id, code, changes:{ valorManual: e.target.value } })}
-            className="w-[110px] text-right text-[18px] font-bold" placeholder="0" aria-label={`Carga de incêndio de ${code}`}/></>
+          <input type="number" value={st.valorManual} placeholder="0" aria-label={`Carga de incêndio de ${code}`}
+            onChange={e => dispatch({ type:'SET_CARGA', estruturaId: est.id, code, changes:{ valorManual: e.target.value } })}/>
         ) : (
-          <span className={`text-[28px] font-bold leading-none tabular-nums ${!cls ? 'text-ink-faint' : cls === 'low' ? 'text-green' : cls === 'med' ? 'text-amber' : 'text-red'} ${!cnae ? 'opacity-50' : ''}`}>{q != null ? fmtNum(q, 2, q) : '—'}</span>
+          <div className={`${caixa} ${q != null ? 'text-ink' : 'text-ink-faint'}`}>{q != null ? fmtNum(q, 2, q) : '—'}</div>
         )}
-        <span className="text-[11px] text-ink-faint whitespace-nowrap">MJ/m²</span>
       </div>
-      {cls && <span className={`carga-class ${cls}`}>{getLbl(q || 0)}</span>}
-      <div className="inline-flex p-0.5 rounded-md bg-surface-2 border border-solid border-border mt-1" role="group" aria-label="Método de determinação da carga">
-        {[['tabela', 'Tabela', 'Por tabela normativa'], ['levantamento', 'Levantamento', 'Por levantamento']].map(([valor, rotulo, dica]) => (
-          <button key={valor} type="button" title={dica} aria-pressed={st.metodo === valor} onClick={() => setMetodo(valor)}
-            className={`py-0.5 px-2.5 rounded text-[10px] font-medium border-0 cursor-pointer transition-colors duration-150 ${st.metodo === valor ? 'bg-surface text-ink' : 'bg-transparent text-ink-faint hover:text-ink-muted'}`}
-          >{rotulo}</button>
-        ))}
+      <div className="fg">
+        <label>Classe de risco</label>
+        <div className={`${caixa} font-medium ${cor}`}>{cls ? getLbl(q || 0) : '—'}</div>
       </div>
-    </div>
+    </>
   )
 }
 

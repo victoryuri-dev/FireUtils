@@ -12,7 +12,7 @@ import { fmtUn, fmtNum } from '../../utils/numero'
 import { classificarPavimentos } from '../../utils/classificacao'
 import ExtensaoConfig from '../../estados/ExtensaoConfig'
 import { documentosDoEstado } from '../../estados/registro'
-import { CargaCampo, cargaDaDivisao, collectDivs, getCls, useCargaSync } from './Step5'
+import { CargaCampos, cargaDaDivisao, collectDivs, getCls, useCargaSync } from './Step5'
 import { opcoesClassificacaoAnexoB, rotuloCnaeAnexoB, CNAE_AVULSO } from '../../utils/anexoB'
 
 const blockTitle = 'text-[11px] font-medium text-ink-faint uppercase tracking-[.08em] mb-3 pb-2 border-b border-solid border-border flex items-center justify-between'
@@ -247,19 +247,18 @@ export function CargaCnaeBox({ divisao, cnae }) {
   )
 }
 
-// Carga de incêndio da divisão de uma ocupação, dentro do popup: método (tabela
-// do CNAE ou levantamento), valor e classe. É a mesma carga da divisão na
-// estrutura — vale para todos os pavimentos que a usam.
+// Carga de incêndio da divisão de uma ocupação, dentro do popup: método,
+// valor e classe, como campos comuns do formulário. É a mesma carga da divisão
+// na estrutura — vale para todos os pavimentos que a usam.
 function CargaOcupacao({ estruturaId, divisao }) {
   const { state, dispatch } = useProjeto()
   const { cnaesDiv } = useNorma()
   const est = state.estruturas.find(e => e.id === estruturaId)
-  if (!est || !divisao) return <CargaCnaeBox divisao={divisao} cnae=""/>
+  if (!est || !divisao) return null
   const divMap = collectDivs(state.pavimentos.filter(p => p.estruturaId === estruturaId))
   return (
-    <div className="fg">
-      <label>Carga de incêndio <Obrigatorio id={`${estruturaId}.carga.${divisao}`}/></label>
-      <CargaCampo est={est} code={divisao} divMap={divMap} cargaDaEst={state.cargaState[estruturaId] || {}} dispatch={dispatch} cnaesDiv={cnaesDiv} alinhar="start"/>
+    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-3.5">
+      <CargaCampos est={est} code={divisao} divMap={divMap} cargaDaEst={state.cargaState[estruturaId] || {}} dispatch={dispatch} cnaesDiv={cnaesDiv}/>
     </div>
   )
 }
@@ -329,11 +328,9 @@ function AcessRow({ pav, acess, index, usadas, classificacao }) {
           <input type="number" value={acess.area} onChange={e => setArea(e.target.value)} placeholder="0"/>
         </div>
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-[1fr_200px] gap-3 items-start">
-        <CnaeBusca auditPrefix={`${pav.id}.acess.${index}`} divisao={acess.divisao} value={acess.cnae || ''} descValue={acess.cnaeDesc || ''}
-          onSelect={setCNAE} onDescChange={setCnaeDesc} onAutoFill={handleAutoFill}/>
-        <CargaOcupacao estruturaId={pav.estruturaId} divisao={acess.divisao}/>
-      </div>
+      <CnaeBusca auditPrefix={`${pav.id}.acess.${index}`} divisao={acess.divisao} value={acess.cnae || ''} descValue={acess.cnaeDesc || ''}
+        onSelect={setCNAE} onDescChange={setCnaeDesc} onAutoFill={handleAutoFill}/>
+      <CargaOcupacao estruturaId={pav.estruturaId} divisao={acess.divisao}/>
     </div>
   )
 }
@@ -435,11 +432,9 @@ function PavModal({ pav, onClose }) {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-[1fr_200px] gap-3 items-start">
-              <CnaeBusca auditPrefix={pav.id} divisao={pav.divisao} value={pav.cnae} descValue={pav.cnaeDesc}
-                onSelect={setCNAE} onDescChange={setCnaeDesc} onAutoFill={handleAutoFill}/>
-              <CargaOcupacao estruturaId={pav.estruturaId} divisao={pav.divisao}/>
-            </div>
+            <CnaeBusca auditPrefix={pav.id} divisao={pav.divisao} value={pav.cnae} descValue={pav.cnaeDesc}
+              onSelect={setCNAE} onDescChange={setCnaeDesc} onAutoFill={handleAutoFill}/>
+            <CargaOcupacao estruturaId={pav.estruturaId} divisao={pav.divisao}/>
           </div>
 
           {/* Cada ocupação adicional é um box da mesma lista. */}
