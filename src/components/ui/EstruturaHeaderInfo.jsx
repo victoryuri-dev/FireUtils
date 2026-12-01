@@ -89,7 +89,7 @@ export default function EstruturaHeaderInfo({ estrutura, apenasOcupacao = false,
       {ver('pavimentos') && <Chip icon="stair">{pavimentosLabel}</Chip>}
       {ver('risco') && q > 0 && <Chip tone={cls} icon="flame">{RISCO_LBL[cls]}</Chip>}
       {(apenasOcupacao || mostrar.includes('ocupacao')) && divsOcupacao.length > 0 && (
-        <Chip tone={edificacaoMista ? 'amber' : 'red'} icon="newbld">{divsOcupacao.join(' • ')}</Chip>
+        <Chip tone={cls || (edificacaoMista ? 'amber' : 'red')} icon="newbld">{divsOcupacao.join(' • ')}</Chip>
       )}
     </div>
   )
