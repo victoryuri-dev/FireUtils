@@ -41,7 +41,7 @@ import DeteccaoIncendioPage   from './pages/medidas/DeteccaoIncendioPage'
 import Icon           from './components/ui/Icon'
 import Loader         from './components/ui/Loader'
 import ProjectNotesCard from './components/notes/ProjectNotesCard'
-import { AuditoriaProvider } from './context/AuditoriaContext'
+import { AuditoriaProvider, useAuditoria } from './context/AuditoriaContext'
 import AuditoriaPage from './pages/AuditoriaPage'
 import ToastProvider   from './components/ui/ToastProvider'
 import FeedbackWidget  from './components/feedback/FeedbackWidget'
@@ -78,6 +78,25 @@ function SaveStatusIndicator({ status }) {
   return (
     <span className="flex items-center gap-1.5 text-[11px] text-ink-faint">
       <Icon name="checkCircle" size={12} className="text-green"/> Salvo
+    </span>
+  )
+}
+
+// Anel de completude do projeto no botão "Auditar projeto": a mesma conta do
+// dashboard (campos obrigatórios preenchidos / total); 100% vira um check.
+function AnelCompletude({ size = 18 }) {
+  const { campos, pendencias } = useAuditoria()
+  const pct = campos.length > 0 ? Math.round(((campos.length - pendencias.length) / campos.length) * 100) : 0
+  const r = 9.5, c = 2 * Math.PI * r
+  const completo = pct === 100
+  return (
+    <span className={`relative shrink-0 ${completo ? 'text-green' : 'text-red'}`} style={{ width: size, height: size }} title={`Completude: ${pct}%`} role="img" aria-label={`Completude do projeto ${pct}%`}>
+      <svg width={size} height={size} viewBox="0 0 24 24" className="-rotate-90">
+        <circle cx="12" cy="12" r={r} fill="none" stroke="currentColor" strokeOpacity=".25" strokeWidth="2.5"/>
+        <circle cx="12" cy="12" r={r} fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"
+          strokeDasharray={c} strokeDashoffset={c * (1 - pct / 100)} style={{ transition: 'stroke-dashoffset .5s ease' }}/>
+      </svg>
+      {completo && <Icon name="check" size={9} strokeWidth={3} className="absolute inset-0 m-auto"/>}
     </span>
   )
 }
@@ -167,7 +186,7 @@ function AppHeader({ onGoProjetos, isProjectPage }) {
       <div className="flex items-center gap-5 sm:gap-6 relative shrink-0">
         <div className="flex items-center gap-2">
           {isProjectPage && !ehProjetoHidrantes(state) && <button type="button" className="btn-ghost text-xs" onClick={() => navigate(`/projeto/${state.id}/auditoria`)}>
-            <Icon name="search" size={14}/><span className="hidden sm:inline">Auditar projeto</span>
+            <AnelCompletude/><span className="hidden sm:inline">Auditar projeto</span>
             <span className="sm:hidden">Auditar</span>
           </button>}
           {isProjectPage && (
