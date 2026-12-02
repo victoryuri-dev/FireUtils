@@ -170,8 +170,8 @@ export default function GerenciamentoRiscoPage() {
         <div className="g2 mt-3">
           <div className="fg">
             <label>Distância do hospital</label>
-            <input value={pe.hospitalDistancia} onChange={e => set({ hospitalDistancia: e.target.value })}
-              placeholder="Ex.: 2 km"/>
+            <InputNumero unidade="km" value={pe.hospitalDistancia} onChange={e => set({ hospitalDistancia: e.target.value })}
+              placeholder="Ex.: 2"/>
           </div>
           <div className="fg">
             <label>Endereço do hospital</label>

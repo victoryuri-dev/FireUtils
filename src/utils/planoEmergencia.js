@@ -12,6 +12,15 @@ import { getBrigada, getExtintores, getCNAEsDivisao } from '../data/normas/index
 import { opcoesPublicoBrigada } from './brigadaPublico'
 import { riscoDoPavimentoRobusto, calcularBrigadaPavimento } from '../data/brigada_calc'
 
+// Distância em km: número puro (ex.: "15,9" ou "15.9") sai com a unidade ("15,9 km");
+// texto livre já digitado com unidade (ex.: "2 km") é mantido como está.
+function distanciaEmKm(valor) {
+  const bruto = String(valor ?? '').trim()
+  if (!bruto) return ''
+  const numero = Number(bruto.replace(',', '.'))
+  return Number.isFinite(numero) ? fmtUn(numero, 'km', 2, `${bruto} km`) : bruto
+}
+
 // Texto padrão dos 10 procedimentos básicos (item B.2 do Anexo B) — adaptado
 // de um exemplo prático genérico de plano de emergência, servindo de ponto de
 // partida editável. Nasce preenchido em todo projeto novo (INITIAL_STATE em
@@ -130,7 +139,7 @@ export function buildPlanoEmergenciaData(state, sistemas) {
     localizacaoTipo: pe.localizacaoTipo || 'Urbana',
     endereco: enderecoCompletoDe(state),
     caracteristicaVizinhanca: pe.caracteristicaVizinhanca || '',
-    distanciaCBM: pe.distanciaCBM ? fmtUn(pe.distanciaCBM, 'km', 2, `${pe.distanciaCBM} km`) : '',
+    distanciaCBM: distanciaEmKm(pe.distanciaCBM),
     meiosAjudaExterna: pe.meiosAjudaExterna || 'Posto de Bombeiros',
 
     areaTerreno: b.areaTerreno,
@@ -153,7 +162,7 @@ export function buildPlanoEmergenciaData(state, sistemas) {
     meioAlerta: pe.meioAlerta || PROCEDIMENTOS_PADRAO.meioAlerta,
     telefoneCBM: pe.telefoneCBM || '193',
     hospitalNome: pe.hospitalNome || '',
-    hospitalDistancia: pe.hospitalDistancia || '',
+    hospitalDistancia: distanciaEmKm(pe.hospitalDistancia),
     hospitalEndereco: pe.hospitalEndereco || '',
     respAnaliseSituacao: pe.respAnaliseSituacao || PROCEDIMENTOS_PADRAO.respAnaliseSituacao,
     respApoioExterno: pe.respApoioExterno || PROCEDIMENTOS_PADRAO.respApoioExterno,
