@@ -1,8 +1,17 @@
 // exportarWord.js — salva o documento paginado (folhas do Paged.js já na
 // tela) como .doc que o Word abre e edita: HTML no formato do Office, com os
-// estilos calculados copiados em linha (o Word não lê as classes do app),
-// linhas em flex/grid convertidas em tabelas (o Word não conhece flexbox) e
-// uma quebra de página entre as folhas. Margens da folha medidas do Paged.js.
+// estilos calculados copiados em linha (o Word não lê as classes do app) e
+// linhas em flex/grid convertidas em tabelas (o Word não conhece flexbox).
+//
+// O conteúdo das folhas é costurado num fluxo só: NÃO se força uma quebra de
+// página a cada folha do Paged.js (o Word quebra em pontos diferentes — fontes
+// e entrelinhas não são idênticas — e cada quebra forçada deixava meia página
+// vazia, títulos sozinhos e tabelas cortadas em pedaços). Só as quebras
+// intencionais do documento (início de cada seção) viram quebra de página; e
+// as peças que o Paged.js partiu entre folhas (tabelas, parágrafos, seções)
+// são juntadas de volta. As imagens vão embutidas no arquivo (MHTML), com o
+// tamanho em pixels — senão o Word as busca na internet ou as exibe enormes.
+// Margens da folha medidas do Paged.js.
 
 const PROPS_TEXTO = [
   'font-family', 'font-size', 'font-weight', 'font-style', 'color', 'text-align',
@@ -23,6 +32,11 @@ const PADRAO = {
   'font-style': ['normal'], 'vertical-align': ['baseline'], 'white-space': ['normal'],
 }
 const IGNORAR = new Set(['SCRIPT', 'STYLE', 'TEMPLATE', 'svg', 'SVG', 'BUTTON', 'INPUT'])
+
+// Imagens encontradas durante a conversão em curso (o original e a cópia) — a
+// cópia recebe o arquivo embutido em baixarDoc.
+let imagensDoExport = null
+const QUEBRA_DE_PAGINA = /^(page|always|left|right)$/
 
 function estiloEmLinha(el, extra = '', { semCaixa = false } = {}) {
   const cs = getComputedStyle(el)
@@ -126,9 +140,23 @@ function converter(doc, no) {
 
   if (no.tagName === 'IMG') {
     const img = doc.createElement('img')
-    const q = no.getBoundingClientRect(), base = no.closest('.pagedjs_page_content')?.getBoundingClientRect().width || q.width
+    // Tamanho de layout (sem zoom do preview) em pixels: o Word ignora largura
+    // em % e `object-fit`, então a caixa "contain" é calculada aqui.
+    const caixaW = no.offsetWidth || Math.round(no.getBoundingClientRect().width)
+    const caixaH = no.offsetHeight || Math.round(no.getBoundingClientRect().height)
+    let w = caixaW, h = caixaH
+    if (cs.objectFit === 'contain' && no.naturalWidth && no.naturalHeight && caixaW && caixaH) {
+      const r = no.naturalWidth / no.naturalHeight
+      if (r >= caixaW / caixaH) { w = caixaW; h = Math.round(caixaW / r) } else { h = caixaH; w = Math.round(caixaH * r) }
+    }
     img.setAttribute('src', no.src)
-    img.setAttribute('style', `width:${pct(q.width, base)}`)
+    img.setAttribute('alt', no.alt || '')
+    if (w && h) {
+      img.setAttribute('width', w)
+      img.setAttribute('height', h)
+      img.setAttribute('style', `width:${w}px;height:${h}px`)
+    }
+    imagensDoExport?.push({ orig: no, el: img })
     return img
   }
   if (no.tagName === 'BR') return doc.createElement('br')
@@ -171,6 +199,15 @@ function converter(doc, no) {
   }
   // Coluna em flex centralizada (ex.: assinatura): centraliza o texto.
   if (ehFlex && cs.flexDirection.startsWith('column') && cs.alignItems === 'center') extra += ';text-align:center'
+  // Quebras do documento: início de seção (marcado aqui, a quebra vira um <br>
+  // depois de juntar as folhas); título/cabeçalho de tabela não ficam sozinhos
+  // no fim da página; linha de tabela não se parte.
+  if (QUEBRA_DE_PAGINA.test(cs.breakAfter)) el.setAttribute('data-quebra-depois', '1')
+  else if (/^avoid/.test(cs.breakAfter) || /^H[1-6]$/.test(no.tagName)) extra += ';page-break-after:avoid'
+  if (QUEBRA_DE_PAGINA.test(cs.breakBefore)) extra += ';page-break-before:always'
+  if (tag === 'tr' && /^avoid/.test(cs.breakInside)) extra += ';page-break-inside:avoid'
+  // Peças que o Paged.js partiu entre folhas — juntadas em juntarPartidos.
+  for (const a of ['data-split-to', 'data-split-from']) if (no.hasAttribute(a)) el.setAttribute(a, no.getAttribute(a))
   el.setAttribute('style', estiloEmLinha(no, extra))
   for (const filho of no.childNodes) el.appendChild(converter(doc, filho))
   if (linhaDeBorda) el.appendChild(doc.createTextNode('\u00a0'))
@@ -191,7 +228,78 @@ export function nomeDocumentoMemorial(nomeProjeto) {
   return `Memorial Descritivo PPCI - ${nome}`.replace(/[\\/:*?"<>|]+/g, '-')
 }
 
-function baixarDoc(corpo, nomeArquivo, margens) {
+// Juntando as folhas: o Paged.js parte tabelas, parágrafos e seções entre
+// folhas (a peça de baixo leva data-split-from, a de cima data-split-to). A de
+// baixo volta para dentro da de cima, recursivamente; o cabeçalho que o
+// Paged.js repete no topo da continuação de uma tabela é descartado.
+function mesclar(anterior, seguinte) {
+  for (const filho of [...seguinte.childNodes]) {
+    if (filho.nodeType === 1 && anterior.tagName === 'TABLE' && filho.tagName === 'THEAD') continue
+    const ultimo = anterior.lastElementChild
+    if (filho.nodeType === 1 && filho.hasAttribute('data-split-from') && ultimo?.hasAttribute('data-split-to') && ultimo.tagName === filho.tagName) mesclar(ultimo, filho)
+    else anterior.appendChild(filho)
+  }
+}
+
+function juntarPartidos(corpo, no) {
+  const ultimo = corpo.lastElementChild
+  if (no.nodeType === 1 && no.hasAttribute('data-split-from') && ultimo?.hasAttribute('data-split-to') && ultimo.tagName === no.tagName) mesclar(ultimo, no)
+  else corpo.appendChild(no)
+}
+
+// Depois de juntar: tira as marcas e põe a quebra de página depois de cada
+// seção que a pedia (exceto a última do documento).
+function finalizarQuebras(doc, corpo) {
+  corpo.querySelectorAll('[data-split-to],[data-split-from]').forEach(e => { e.removeAttribute('data-split-to'); e.removeAttribute('data-split-from') })
+  const marcados = [...corpo.querySelectorAll('[data-quebra-depois]')]
+  for (const e of marcados) {
+    e.removeAttribute('data-quebra-depois')
+    if (!e.nextElementSibling && e.parentNode === corpo) continue
+    const br = doc.createElement('br')
+    br.setAttribute('clear', 'all')
+    br.setAttribute('style', 'page-break-before:always')
+    e.parentNode.insertBefore(br, e.nextSibling)
+  }
+}
+
+// Imagem da tela → PNG em base64 (limitado a 600 px no maior lado, o suficiente
+// para os ~40 px com que aparecem nos documentos).
+function rasterizar(img) {
+  try {
+    const w0 = img.naturalWidth || img.offsetWidth * 2, h0 = img.naturalHeight || img.offsetHeight * 2
+    if (!w0 || !h0) return null
+    const f = Math.min(1, 600 / Math.max(w0, h0))
+    const c = document.createElement('canvas')
+    c.width = Math.max(1, Math.round(w0 * f)); c.height = Math.max(1, Math.round(h0 * f))
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height)
+    return c.toDataURL('image/png').split(',')[1]
+  } catch { return null }
+}
+
+const quebrarLinhas = b64 => b64.replace(/(.{76})/g, '$1\r\n')
+const utf8ParaBase64 = texto => {
+  const bytes = new TextEncoder().encode(texto)
+  let bin = ''
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
+  return btoa(bin)
+}
+
+// Monta o arquivo como MHTML (multipart/related): o HTML do Word mais as
+// imagens embutidas. O Word abre isso como .doc e não precisa buscar nada fora.
+async function baixarDoc(corpo, nomeArquivo, margens, imagens = []) {
+  const partes = []
+  const porSrc = new Map()
+  for (const { orig, el } of imagens) {
+    let local = porSrc.get(orig.src)
+    if (!local) {
+      const base64 = rasterizar(orig)
+      if (!base64) continue
+      local = `file:///C:/fireutils/imagem${porSrc.size + 1}.png`
+      porSrc.set(orig.src, local)
+      partes.push({ local, base64 })
+    }
+    el.setAttribute('src', local)
+  }
   const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
 <head><meta charset="utf-8"><title>${nomeArquivo}</title>
 <!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]-->
@@ -202,7 +310,14 @@ body { font-family: Arial, sans-serif; }
 table { border-collapse: collapse; }
 p { margin: 0; }
 </style></head><body>${corpo.outerHTML}</body></html>`
-  const blob = new Blob(['﻿', html], { type: 'application/msword' })
+  const limite = '----=_NextPart_FireUtils'
+  let mht = `MIME-Version: 1.0\r\nContent-Type: multipart/related; boundary="${limite}"; type="text/html"\r\n\r\n`
+  mht += `--${limite}\r\nContent-Location: file:///C:/fireutils/documento.htm\r\nContent-Transfer-Encoding: base64\r\nContent-Type: text/html; charset="utf-8"\r\n\r\n${quebrarLinhas(utf8ParaBase64(html))}\r\n`
+  for (const { local, base64 } of partes) {
+    mht += `--${limite}\r\nContent-Location: ${local}\r\nContent-Transfer-Encoding: base64\r\nContent-Type: image/png\r\n\r\n${quebrarLinhas(base64)}\r\n`
+  }
+  mht += `--${limite}--\r\n`
+  const blob = new Blob([mht], { type: 'application/msword' })
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url
@@ -215,34 +330,34 @@ p { margin: 0; }
 }
 
 /** Gera e baixa o .doc a partir da área com as folhas paginadas. */
-export function exportarWord(areaPaginada, nomeArquivo) {
+export async function exportarWord(areaPaginada, nomeArquivo) {
   const paginas = [...(areaPaginada?.querySelectorAll('.pagedjs_page') || [])]
   if (!paginas.length) return false
   const doc = document.implementation.createHTMLDocument('')
   const corpo = doc.createElement('div')
   corpo.className = 'WordSection1'
-  paginas.forEach((pagina, i) => {
-    if (i > 0) {
-      const br = doc.createElement('br')
-      br.setAttribute('clear', 'all')
-      br.setAttribute('style', 'page-break-before:always')
-      corpo.appendChild(br)
+  const imagens = imagensDoExport = []
+  try {
+    for (const pagina of paginas) {
+      const conteudo = pagina.querySelector('.pagedjs_page_content')
+      if (conteudo) for (const filho of conteudo.childNodes) juntarPartidos(corpo, converter(doc, filho))
     }
-    const conteudo = pagina.querySelector('.pagedjs_page_content')
-    if (conteudo) for (const filho of conteudo.childNodes) corpo.appendChild(converter(doc, filho))
-  })
-  return baixarDoc(corpo, nomeArquivo, margensDaFolha(paginas[0]))
+  } finally { imagensDoExport = null }
+  finalizarQuebras(doc, corpo)
+  return baixarDoc(corpo, nomeArquivo, margensDaFolha(paginas[0]), imagens)
 }
 
 /** Gera e baixa o .doc de um documento de uma folha só (sem Paged.js), como o
  *  Anexo B — converte o elemento na tela, com margens fixas. */
-export function exportarWordElemento(elemento, nomeArquivo, margens = '20mm') {
+export async function exportarWordElemento(elemento, nomeArquivo, margens = '20mm') {
   if (!elemento) return false
   const doc = document.implementation.createHTMLDocument('')
   const corpo = doc.createElement('div')
   corpo.className = 'WordSection1'
-  corpo.appendChild(converter(doc, elemento))
-  return baixarDoc(corpo, nomeArquivo, margens)
+  const imagens = imagensDoExport = []
+  try { corpo.appendChild(converter(doc, elemento)) } finally { imagensDoExport = null }
+  finalizarQuebras(doc, corpo)
+  return baixarDoc(corpo, nomeArquivo, margens, imagens)
 }
 
 /** Nome do arquivo do Anexo B: "Anexo B - {projeto}". */
